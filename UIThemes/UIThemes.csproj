@@ -35,6 +35,8 @@
     <None Include="settings.schema.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="changelog.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="dw2modlauncher.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Hooks marked compatible with other mods in the launcher's publish dialog (written by the launcher). -->
+    <None Include="dw2modlauncher.hooks.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('dw2modlauncher.hooks.json')" />
     <None Include="description.bbcode" CopyToOutputDirectory="PreserveNewest" />
     <None Include="preview.jpg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\tools\theme-editor.html" Link="theme-editor.html" CopyToOutputDirectory="PreserveNewest" />
