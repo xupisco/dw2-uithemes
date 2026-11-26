@@ -1,4 +1,4 @@
-# Renders tools\thumbnail.html to UIThemes\preview.jpg (2560x1440) with headless Edge.
+# Renders tools\thumbnail.html to UIThemes\preview.jpg (1440x1440, square: Steam and the launcher show it in a square) with headless Edge.
 # Usage: .\tools\build-thumbnail.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -7,7 +7,7 @@ $html = 'file:///' + ((Join-Path $PSScriptRoot 'thumbnail.html') -replace '\\', 
 $png = Join-Path $env:TEMP 'dw2-uithemes-preview.png'
 $jpg = Join-Path $root 'UIThemes\preview.jpg'
 
-& $edge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 `
+& $edge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=720,720 `
     --virtual-time-budget=2000 "--screenshot=$png" $html 2>$null | Out-Null
 if (-not (Test-Path $png)) { throw 'Edge did not write the screenshot.' }
 
