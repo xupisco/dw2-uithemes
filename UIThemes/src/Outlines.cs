@@ -24,12 +24,18 @@ namespace DW2UIThemes;
 /// Same mechanism for the side gradient of the selected object window: SelectionPanel draws the panel
 /// gradient texture (1024x2) tinted plain white, while other panels tint it with OverlayTintColor. While
 /// SelectionPanel draws itself, that texture gets the theme's OverlayTintColor (alpha 0 = no gradient).
+///
+/// The frame of the selected object window is a rectangle outline (DrawingHelper.DrawRectangle) that
+/// SelectionPanel draws in MidColor, read live. MidColor also fills other things there (and the theme may
+/// not set it), so only rectangle outlines in that color, drawn by SelectionPanel itself, get
+/// "SelectionPanel.FrameColor".
 /// </summary>
 internal static class Outlines
 {
     public const string Key = "SectionHeaderPanel.OutlineColor";
     public const string TitleLineKey = "SectionHeaderPanel.TitleLineColor";
     public const string FrameKey = "TableFrameColor";
+    public const string SelectionFrameKey = "SelectionPanel.FrameColor";
     private const string GradientKey = "OverlayTintColor";
 
     // The game's table frame: #C0C0C0 at 40% (drawn as #C0C0C060 once the panel's fade is applied).
@@ -43,8 +49,9 @@ internal static class Outlines
     private static Color? titleLine;
     private static Color? frame;
     private static Color? gradient;
+    private static Color? selectionFrame;
 
-    public static bool IsKnown(string key) => key is Key or TitleLineKey or FrameKey;
+    public static bool IsKnown(string key) => key is Key or TitleLineKey or FrameKey or SelectionFrameKey;
 
     public static void Install(Harmony h)
     {
@@ -62,6 +69,11 @@ internal static class Outlines
         }
         h.Patch(AccessTools.Method(typeof(Stride.Graphics.SpriteBatch), "DrawSprite"),
             prefix: new HarmonyMethod(typeof(Outlines), nameof(DrawSpritePrefix)));
+        foreach (var m in AccessTools.GetDeclaredMethods(typeof(DrawingHelper)).Where(m => m.Name == "DrawRectangle"
+            && m.GetParameters().Any(p => p.Name == "color" && p.ParameterType == typeof(Color))))
+        {
+            h.Patch(m, prefix: new HarmonyMethod(typeof(Outlines), nameof(DrawRectanglePrefix)));
+        }
     }
 
     /// <summary>Called whenever the theme changes.</summary>
@@ -70,6 +82,7 @@ internal static class Outlines
         color = Read(theme, Key);
         titleLine = Read(theme, TitleLineKey);
         frame = Read(theme, FrameKey);
+        selectionFrame = Read(theme, SelectionFrameKey);
         gradient = theme != null && theme.Colors.TryGetValue(GradientKey, out var g) && Themes.TryParseColor(g, 0, out var gc) ? gc : null;
     }
 
@@ -144,6 +157,15 @@ internal static class Outlines
         else if (titleLine is { } line && SameRgb(drawn, ColorHelper.ForeColorDark))
         {
             color = Recolor(line, color.A);
+        }
+    }
+
+    /// <summary>The selected object window's frame: a MidColor rectangle outline drawn by the window itself.</summary>
+    private static void DrawRectanglePrefix(ref Color color)
+    {
+        if (selectionFrame is { } c && headerIsSelection && header != null && childDepth == 0 && SameRgb(color, ColorHelper.MidColor))
+        {
+            color = new Color(c.R, c.G, c.B, (byte)(color.A * c.A / 255));
         }
     }
 

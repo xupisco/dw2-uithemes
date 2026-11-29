@@ -317,6 +317,7 @@ const GROUPS = [
     ["SectionHeaderPanel.OutlineColor", "Outline around a section's sub-tabs, e.g. Exploration (game: AccentColor)"],
     ["SectionHeaderPanel.TitleLineColor", "Line under a section panel's title, e.g. RESOURCES (game: ForeColorDark)"],
     ["TableFrameColor", "Frame and grid of boxed tables: the summary under a section title, the boxes in the empire relation window (game: fixed light gray at 40%)"],
+    ["SelectionPanel.FrameColor", "Frame of the selected object window (game: MidColor)"],
   ]],
 ];
 
@@ -329,7 +330,7 @@ const SHADES = { AccentColorMid: 0.7, AccentColorDark: 0.5, AccentColorMidDark: 
 // Filled in by the mod from "Borders" when a theme leaves them out (Themes.BorderKeys).
 const BORDERS = ["BorderColor", "PopupListBorderColor", "HoverInfoBorderColor", "EmpireSectionList.ForeColor",
   "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor", "SectionHeaderPanel.OutlineColor",
-  "SectionHeaderPanel.TitleLineColor", "TableFrameColor"];
+  "SectionHeaderPanel.TitleLineColor", "TableFrameColor", "SelectionPanel.FrameColor"];
 const canAuto = f => f in SHADES || BORDERS.includes(f);
 // A shade is auto unless the preset sets it; a border is auto when the preset uses "Borders" and leaves it out.
 const autoIn = (f, preset) => f in SHADES ? !(f in preset) : ("Borders" in preset && !(f in preset));

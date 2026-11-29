@@ -54,7 +54,7 @@ internal static class Themes
     {
         "BorderColor", "PopupListBorderColor", "HoverInfoBorderColor",
         "EmpireSectionList.ForeColor", "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor",
-        Outlines.Key, Outlines.TitleLineKey, Outlines.FrameKey,
+        Outlines.Key, Outlines.TitleLineKey, Outlines.FrameKey, Outlines.SelectionFrameKey,
     };
 
     /// <summary>
@@ -116,6 +116,9 @@ internal static class Themes
     public static string Folder { get; set; }
 
     public static string CurrentName => current?.Name ?? "Off";
+
+    /// <summary>A theme is in use (not Off).</summary>
+    public static bool IsActive => current != null;
 
     /// <summary>Sets the theme by name (from the launcher or options.json) and applies it now if the game is running.</summary>
     public static void Select(string name, string source)
@@ -238,20 +241,7 @@ internal static class Themes
     }
 
     /// <summary>Shows the current theme in the game's brief on-screen message.</summary>
-    private static void Announce()
-    {
-        try
-        {
-            if ((Galaxy.Game as DWGame)?.Renderer is ScaledRenderer renderer)
-            {
-                renderer.SetBriefMessage($"UI theme: {CurrentName}", 2.5f);
-            }
-        }
-        catch (Exception e)
-        {
-            Log.Warn("Could not show the theme on screen: " + e.Message);
-        }
-    }
+    private static void Announce() => Core.ShowBrief($"UI theme: {CurrentName}");
 
     /// <summary>Next/previous theme, Off included. Re-reads the folder so edited JSON shows up right away.</summary>
     private static void Cycle(int step)

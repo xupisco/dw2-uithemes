@@ -79,6 +79,14 @@ Atualizado em 2026-11-25.
 - [x] Versão 0.5.0 e release no GitHub (`DW2UIThemes-v0.5.0`). (2026-11-25)
 - [x] 0.5.0 publicada na Workshop pelo launcher (o `mod.json` não mudou). (2026-11-25)
 
+### Próxima versão (2026-11-29)
+
+- [x] Moldura da janela do objeto selecionado com o tema: `SelectionPanel.FrameColor` (o jogo usa `MidColor`), também preenchida pelo `Borders`. No editor e na documentação. (2026-11-29)
+- [x] Window Fit dentro do UI Themes (`Fit.cs`, `WindowTitle.cs`, `MuteOnBlur.cs`): redimensionamento sempre ligado; setting `WindowTitle` (Off, Dark, Theme; padrão Theme, com `HeaderBackColor`/`HeaderForeColor` no Windows 11; com o tema Off fica Dark, escolha do usuário, porque as cores do jogo davam #080808 com texto laranja); setting `MuteWhenUnfocused` (padrão desligado) e `Ctrl+Alt+S` para alternar na sessão. Pedido do usuário: um mod só. (2026-11-29)
+- [x] Conferido no jogo: moldura, título (Theme, troca de tema, Off escuro), mute sem foco e `Ctrl+Alt+S`. O mute falhava às vezes (classe `MMDeviceEnumerator` de outro assembly, ver FINDINGS); corrigido no UI Themes e no Overview. Window Fit apagado (pasta do repositório, mod e logs no jogo). (2026-11-29)
+- [x] `Ctrl+Alt+M` não chegava ao jogo: outro programa do PC tem esse atalho global (`RegisterHotKey` recusou com erro 1409). Trocado por `Ctrl+Alt+S` (livre). (2026-11-29)
+- [ ] Versão e publicação.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)

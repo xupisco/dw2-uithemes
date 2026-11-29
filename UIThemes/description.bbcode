@@ -29,17 +29,26 @@ Each theme recolors panel backgrounds, window headers, borders, buttons, active 
 [h3]Switch themes in game[/h3]
 [list]
 [*][b]Ctrl+Alt+Plus[/b]: next theme (Off included). The theme name shows on screen.
-[*][b]Ctrl+Alt+Minus[/b]: previous theme.
+[*][b]Ctrl+Alt+Sinus[/b]: previous theme.
 [*][b]Ctrl+Alt+0[/b]: shows the current theme.
 [/list]
 Buttons, tabs and list selections already on screen switch along with the theme. A theme switched this way lasts for the session; the theme in the launcher settings is the one used when the game starts.
+
+[h3]Window extras[/h3]
+[list]
+[*][b]The UI follows the window:[/b] resize the game window or move it to a monitor with another resolution, and the panels are laid out again for the new size (the game only does that when you press OK in the options).
+[*][b]Title bar:[/b] in windowed mode, a dark title bar or one in the theme's colors, instead of the white one (theme colors need Windows 11).
+[*][b]Mute when unfocused[/b] (off by default): the game goes quiet while you are in another window and comes back when you return. [b]Ctrl+Alt+S[/b] turns it on or off in game.
+[/list]
 
 [h2]/========== SETTINGS ==========\[/h2]
 On the mod's settings page in the DW2 Mod Launcher:
 [list]
 [*][b]UI theme[/b] (Basalt by default): Off, Amethyst, Basalt, Graphite, Obsidian or Synthwave.
+[*][b]Title bar[/b] (Theme by default): Off, Dark or Theme.
+[*][b]Mute when unfocused[/b] (off by default).
 [/list]
-Without the launcher, create [i]options.json[/i] in the mod's folder with [i]{"Theme": "Graphite"}[/i].
+Without the launcher, create [i]options.json[/i] in the mod's folder with [i]{"Theme": "Graphite", "WindowTitle": "Dark", "MuteWhenUnfocused": true}[/i].
 
 [h2]/========== MAKE YOUR OWN THEME ==========\[/h2]
 Themes are plain JSON files in the mod's [i]themes[/i] folder. The easiest way to make one is the theme editor, [url=https://xupisco.github.io/dw2-uithemes/]online here[/url] and also in the mod's folder:
@@ -62,7 +71,7 @@ Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an
 
 [h2]/========== COMPATIBILITY ==========\[/h2]
 [list]
-[*][b]Doesn't change any game data or saves.[/b] Colors are changed in memory only.
+[*][b]Doesn't change any game data or saves.[/b] Colors are changed in memory only. Muting uses the Windows volume mixer, never the game's volume settings.
 [*][b]Works in existing saves.[/b] Safe to add or remove at any time.
 [*][b]Refreshed mods:[/b] tested together with the DW2 Refreshed series.
 [*][b]Other UI mods:[/b] a mod that also changes interface colors may override some of the theme, or the other way around.

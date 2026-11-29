@@ -78,6 +78,12 @@ internal static class Core
 
         Install("Border survey", BorderSurvey.Install);
 
+        // From Window Fit (merged in 0.6.0): the window itself.
+        Install("Layout after resize", Fit.Install);
+        Install("Window title bar", WindowTitle.Install);
+        // Installed even when off, so a mute left by a crash in an earlier session still gets undone.
+        Install("Mute when unfocused", MuteOnBlur.Install);
+
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
             postfix: new HarmonyMethod(typeof(Core), nameof(UpdatePostfix))));
@@ -86,7 +92,10 @@ internal static class Core
     /// <summary>Safe to call more than once (both loaders may run); the last call wins.</summary>
     public static void ApplyOptions(string json, string source)
     {
-        string theme = "Basalt"; // Same default as settings.schema.json.
+        // Same defaults as settings.schema.json.
+        string theme = "Basalt";
+        string title = "Theme";
+        bool mute = false;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -96,12 +105,48 @@ internal static class Core
                 theme = t.GetString();
             }
             DumpColors = root.TryGetProperty("DumpColors", out var d) && d.ValueKind == JsonValueKind.True;
+            if (root.TryGetProperty("WindowTitle", out var w) && w.ValueKind == JsonValueKind.String)
+            {
+                title = w.GetString();
+            }
+            mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
+                && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
         catch (JsonException e)
         {
             Log.Warn($"Options from {source} could not be read, using defaults: {e.Message}");
         }
         Themes.Select(theme, source);
+        WindowTitle.Current = WindowTitle.Parse(title);
+        MuteOnBlur.Enabled = mute;
+        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")} ({source}).");
+    }
+
+    /// <summary>The game's brief on-screen message (theme name, toggles).</summary>
+    public static void ShowBrief(string text)
+    {
+        try
+        {
+            if ((Galaxy.Game as DWGame)?.Renderer is ScaledRenderer renderer)
+            {
+                renderer.SetBriefMessage(text, 2.5f);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Could not show a message on screen: " + e.Message);
+        }
+    }
+
+    /// <summary>Ctrl+Alt+S: mute when unfocused on/off for the session.</summary>
+    private static void MuteHotkey(Stride.Input.InputManager input)
+    {
+        bool ctrl = input.IsKeyDown(Stride.Input.Keys.LeftCtrl) || input.IsKeyDown(Stride.Input.Keys.RightCtrl);
+        bool alt = input.IsKeyDown(Stride.Input.Keys.LeftAlt) || input.IsKeyDown(Stride.Input.Keys.RightAlt);
+        if (ctrl && alt && input.IsKeyPressed(Stride.Input.Keys.S))
+        {
+            ShowBrief($"Mute when unfocused: {(MuteOnBlur.Toggle() ? "on" : "off")}");
+        }
     }
 
     private static void SetColorSchemePostfix(int schemeSelection)
@@ -126,6 +171,7 @@ internal static class Core
             if (input != null && input.HasKeyboard)
             {
                 Themes.Hotkeys(input);
+                MuteHotkey(input);
             }
             Diagnostics.CheckFlags();
         }

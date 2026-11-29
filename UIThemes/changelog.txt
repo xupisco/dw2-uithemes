@@ -1,5 +1,17 @@
 UI Themes - changelog
 
+Next (0.6.0)
+- The frame of the selected object window follows the theme:
+  SelectionPanel.FrameColor, also filled in by Borders (it stayed gray).
+- Window extras, from the author's personal Window Fit mod:
+  - the UI is laid out again after the window is resized or moved to a
+    monitor with another resolution;
+  - title bar setting (Off, Dark, Theme): a dark title bar, or one in the
+    theme's header colors on Windows 11 (dark with the theme Off), instead
+    of the white one;
+  - Mute when unfocused setting (off by default), toggled in game with
+    Ctrl+Alt+S.
+
 0.5.0 (2026-11-25)
 - The line under a section panel's title (RESOURCES...) follows the theme:
   SectionHeaderPanel.TitleLineColor (it stayed light gray).
@@ -32,7 +44,7 @@ UI Themes - changelog
   without the launcher: {"Theme": "Basalt"}.
 - Themes apply on top of the color scheme chosen in the game's options;
   Colorblind Assist keeps its own warning and status colors.
-- In game: Ctrl+Alt+Plus / Ctrl+Alt+Minus switch themes for the session
+- In game: Ctrl+Alt+Plus / Ctrl+Alt+Sinus switch themes for the session
   (Off included), Ctrl+Alt+0 shows the current theme. The theme name shows
   on screen.
 - Switching themes in game also updates buttons, tabs and list selections

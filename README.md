@@ -34,8 +34,14 @@ While the game is running the DLL is locked: close the game to install a new DLL
   | `Ctrl+Alt++` | next theme (Off included); the name shows on screen |
   | `Ctrl+Alt+-` | previous theme |
   | `Ctrl+Alt+0` | shows the current theme |
+  | `Ctrl+Alt+S` | mute when unfocused on/off; the state shows on screen |
 
-  A theme switched with the shortcut lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
+  A theme or mute switched with a shortcut lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
+- **Window:** these came from Window Fit, the author's personal mod, merged in 0.6.0.
+  - **Layout after resize** (always on): when the window is resized or moved to a monitor with another resolution, the game resizes the 3D view but leaves the panels laid out for the old size. Once the window stops changing (0.3 s), the mod lays the UI out again as the options' OK does (`SetScaling`, `SetCockpitUserInterface`, `SetMessageControlPositions`). Only with a game loaded, and not while the game resizes the window itself.
+  - **Title bar** (`WindowTitle`: `Off`, `Dark`, `Theme`; `Theme` by default): in windowed mode the game's title bar is white. `Dark` asks Windows for the dark bar; `Theme` also paints it with the theme's `HeaderBackColor` and `HeaderForeColor` (Windows 11; Windows 10 stays dark) and follows theme switches; with the UI theme Off it is the plain dark bar.
+  - **Mute when unfocused** (`MuteWhenUnfocused`, off by default): mutes the game's audio sessions in Windows (the volume mixer's switch) 0.5 s after another window takes the focus, and unmutes them when the game comes back. It never changes the game's volume settings, leaves sessions muted by the player alone, and a marker file undoes a mute left by a crash. `Ctrl+Alt+S` toggles it for the session.
+  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true}` in `options.json`.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 - **Log:** `<game>\data\Logs\DW2UIThemes\DW2UIThemes.log`.
 
@@ -74,8 +80,9 @@ The easiest way is the editor, online at **https://xupisco.github.io/dw2-uitheme
   - `SectionHeaderPanel.OutlineColor`: the outline around a section's sub-tabs (Exploration, Military...), which the game draws with `AccentColor`;
   - `SectionHeaderPanel.TitleLineColor`: the line under a section panel's title (RESOURCES...), which the game draws with `ForeColorDark`;
   - `TableFrameColor`: the frame and grid of boxed tables (the summary under a section title, the boxes in the empire relation window), a fixed light gray at 40% in the game;
+  - `SelectionPanel.FrameColor`: the frame of the selected object window, which the game draws with `MidColor`;
   - `Borders`: one color for all borders and dividers (see below).
-- **Borders:** `Borders` fills in every border key the theme leaves out: `BorderColor`, `PopupListBorderColor`, `HoverInfoBorderColor`, the three dividers, `SectionHeaderPanel.OutlineColor`, `SectionHeaderPanel.TitleLineColor` and `TableFrameColor`. Its alpha is the opacity of all of them. Set `Borders` once and add only the keys that should differ. In the editor these rows have an "auto (= Borders)" box.
+- **Borders:** `Borders` fills in every border key the theme leaves out: `BorderColor`, `PopupListBorderColor`, `HoverInfoBorderColor`, the three dividers, `SectionHeaderPanel.OutlineColor`, `SectionHeaderPanel.TitleLineColor`, `TableFrameColor` and `SelectionPanel.FrameColor`. Its alpha is the opacity of all of them. Set `Borders` once and add only the keys that should differ. In the editor these rows have an "auto (= Borders)" box.
 - **Accent shades:** if `AccentColorMid`, `AccentColorDark`, `AccentColorMidDark` and `AccentColorVeryDark` are missing, the mod derives them from `AccentColor` (× 0.7, × 0.5, × 0.25, × 0.125), as the game does.
 - **Scheme fields:** set the 24 fields the game's schemes change (the editor always includes them), so the theme looks the same with any scheme. The log lists the missing ones.
 - Unknown keys and invalid colors log a warning, once per file.
@@ -105,9 +112,12 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 | `Themes.cs` | Loads themes, applies them after each `SetColorScheme`, restores extra fields, shortcuts, on-screen message, tooltip background and `opaqueTooltips` |
 | `LiveRefresh.cs` | Keeps the color history and, in the `...Resolved` properties of `DWButton` and `DWControl`, swaps old copies for the current colors (theme switch with the game running) |
 | `Overrides.cs` | Controls' own colors (`SelectionPanel.*`) via postfix on the `...Resolved` properties; logs the game's values |
-| `Outlines.cs` | Recolors single drawing calls: while one panel draws itself, the sub-tab outline (`SectionHeaderPanel.OutlineColor`), the line under the title (`SectionHeaderPanel.TitleLineColor`) and the side gradient of the selected object window (`OverlayTintColor`); everywhere, the boxed tables' frame (`TableFrameColor`) |
+| `Outlines.cs` | Recolors single drawing calls: while one panel draws itself, the sub-tab outline (`SectionHeaderPanel.OutlineColor`), the line under the title (`SectionHeaderPanel.TitleLineColor`) and the selected object window's side gradient (`OverlayTintColor`) and frame (`SelectionPanel.FrameColor`); everywhere, the boxed tables' frame (`TableFrameColor`) |
 | `Diagnostics.cs` | Dumps, test colors and flags |
 | `BorderSurvey.cs` | `borders.flag`: records what draws borders and in which color |
+| `Fit.cs` | Lays the UI out again after the player resizes the window |
+| `WindowTitle.cs` | Title bar: dark mode and theme colors (DWM attributes) |
+| `MuteOnBlur.cs` | Mute when unfocused (Windows Core Audio sessions), `Ctrl+Alt+S` |
 | `Log.cs` | File log |
 
 Patches are installed per feature, each with its own Harmony id. If one fails, the others keep working, and the failure goes to the log.
