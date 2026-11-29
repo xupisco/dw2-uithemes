@@ -1,6 +1,6 @@
 UI Themes - changelog
 
-Next (0.6.0)
+0.6.0 (2026-11-29)
 - Pan the map without losing the selection: dragging the map with the left
   button no longer clears what you had selected (setting Keep selection when
   panning, on by default). A click on empty space still clears it.
