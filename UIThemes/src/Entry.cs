@@ -85,6 +85,7 @@ internal static class Core
         Install("Mute when unfocused", MuteOnBlur.Install);
         Install("Keep selection on pan", MapPan.Install);
         Install("System summary line", CalloutFix.Install);
+        Install("Hold hovered system", HoverHold.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),

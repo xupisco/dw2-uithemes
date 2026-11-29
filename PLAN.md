@@ -92,9 +92,10 @@ Atualizado em 2026-11-25.
 ### Próxima versão (depois da 0.6.0)
 
 - [x] Linha do painel do sistema até o mapa apontava errado na visão da galáxia (bug do jogo, não do resize): `CalloutFix.cs` usa a origem e o divisor da cena Galaxy enquanto a linha desenha, sempre ligado. Mapeado com a sonda `callouts.flag` (`CalloutProbe.cs`); ver FINDINGS. Conferido no jogo pelo usuário. (2026-11-29)
-- [ ] Changelog, README e texto da Workshop (em inglês) com a correção da linha, na hora da versão.
+- [ ] Changelog, README e texto da Workshop (em inglês) com a correção da linha e o painel do sistema que não troca, na hora da versão.
 - [-] Naves de um grupo aberto do painel do sistema saindo pela borda: causa achada (regiões montadas para uma posição antiga do painel, ver FINDINGS), correção deixada de lado pelo usuário. (2026-11-29)
-- [ ] Ideia do usuário: com o mouse em cima de uma tooltip, as tooltips dos itens embaixo dela não deveriam abrir. Ver se dá.
+- [x] Ideia do usuário: com o mouse em cima do painel aberto de um sistema no mapa, o sistema de baixo não deveria abrir. `HoverHold.cs` mantém o sistema em hover enquanto o mouse está no painel aberto (região do jogo ou painel do Refreshed Galaxy and Overlays), sempre ligado. Mapeado com a sonda `hover.flag` (`HoverProbe.cs`); ver FINDINGS. Conferido no jogo pelo usuário. (2026-11-29)
+- [ ] Opcional: ver sem o Refreshed se o jogo puro também troca (decide se vale avisar o autor do Refreshed).
 
 ## Perguntas em aberto
 
