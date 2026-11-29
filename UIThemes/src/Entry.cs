@@ -84,6 +84,7 @@ internal static class Core
         // Installed even when off, so a mute left by a crash in an earlier session still gets undone.
         Install("Mute when unfocused", MuteOnBlur.Install);
         Install("Keep selection on pan", MapPan.Install);
+        Install("System summary line", CalloutFix.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),

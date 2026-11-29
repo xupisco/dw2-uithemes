@@ -89,6 +89,13 @@ Atualizado em 2026-11-25.
 - [x] Versão 0.6.0 (csproj, mod.json, changelog) e release no GitHub (`DW2UIThemes-v0.6.0`). (2026-11-29)
 - [x] 0.6.0 publicada na Workshop pelo launcher (o `mod.json` não mudou). (2026-11-29)
 
+### Próxima versão (depois da 0.6.0)
+
+- [x] Linha do painel do sistema até o mapa apontava errado na visão da galáxia (bug do jogo, não do resize): `CalloutFix.cs` usa a origem e o divisor da cena Galaxy enquanto a linha desenha, sempre ligado. Mapeado com a sonda `callouts.flag` (`CalloutProbe.cs`); ver FINDINGS. Conferido no jogo pelo usuário. (2026-11-29)
+- [ ] Changelog, README e texto da Workshop (em inglês) com a correção da linha, na hora da versão.
+- [ ] Naves da fileira de cima do painel do sistema saindo para fora da borda (visto em janela). Investigar com `callouts.flag` (`DrawCockpitModeItems`).
+- [ ] Ideia do usuário: com o mouse em cima de uma tooltip, as tooltips dos itens embaixo dela não deveriam abrir. Ver se dá.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)

@@ -11,7 +11,8 @@ namespace DW2UIThemes;
 /// Developer tools: dumps ColorHelper colors to JSON and toggles loud test colors.
 /// Triggered by flag files in the output folder (checked once a second):
 /// dump.flag writes the current colors, toggle.flag turns the test colors on/off,
-/// borders.flag records which controls draw borders and in what color (BorderSurvey).
+/// borders.flag records which controls draw borders and in what color (BorderSurvey),
+/// clicks.flag the map's selection calls (ClickProbe), callouts.flag the system summary's line (CalloutProbe).
 /// With the DumpColors option, every scheme change is dumped to scheme-n.json.
 /// </summary>
 internal static class Diagnostics
@@ -75,6 +76,11 @@ internal static class Diagnostics
             ClickProbe.Start();
         }
         ClickProbe.Check();
+        if (TakeFlag("callouts.flag"))
+        {
+            CalloutProbe.Start();
+        }
+        CalloutProbe.Check();
     }
 
     public static void Dump(string reason, int? scheme = null)
