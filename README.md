@@ -1,6 +1,6 @@
 # DW2 UI Themes
 
-A Distant Worlds 2 mod that recolors the game's interface with themes. Themes are plain JSON files, and the visual editor in `tools\` creates them.
+A Distant Worlds 2 mod that recolors the game's interface with themes, and lets you pan the map without losing the selection. Themes are plain JSON files, and the visual editor in `tools\` creates them.
 
 - Findings about the game and the color map: [FINDINGS.md](FINDINGS.md) (development notes, in Portuguese)
 - Status and next steps: [PLAN.md](PLAN.md) (in Portuguese)

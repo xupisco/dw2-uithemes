@@ -1,6 +1,11 @@
 UI Themes - changelog
 
 Next (0.6.0)
+- Pan the map without losing the selection: dragging the map with the left
+  button no longer clears what you had selected (setting Keep selection when
+  panning, on by default). A click on empty space still clears it.
+- Mouse buttons 4 and 5 go back and forward in the selected object window,
+  like its arrows.
 - The frame of the selected object window follows the theme:
   SelectionPanel.FrameColor, also filled in by Borders (it stayed gray).
 - Window extras, from the author's personal Window Fit mod:
@@ -11,11 +16,6 @@ Next (0.6.0)
     of the white one;
   - Mute when unfocused setting (off by default), toggled in game with
     Ctrl+Alt+S.
-- Panning the map with the left button keeps the selection (setting Keep
-  selection when panning, on by default); a click on empty space still clears
-  it.
-- Mouse buttons 4 and 5 go back and forward in the selected object window,
-  like its arrows.
 
 0.5.0 (2026-11-25)
 - The line under a section panel's title (RESOURCES...) follows the theme:
