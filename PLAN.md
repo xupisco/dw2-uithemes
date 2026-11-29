@@ -87,7 +87,7 @@ Atualizado em 2026-11-25.
 - [x] `Ctrl+Alt+M` não chegava ao jogo: outro programa do PC tem esse atalho global (`RegisterHotKey` recusou com erro 1409). Trocado por `Ctrl+Alt+S` (livre). (2026-11-29)
 - [x] Pan do mapa sem perder a seleção (`MapPan.cs`, setting `KeepSelectionOnPan`, padrão ligado) e botões 4/5 do mouse no histórico da janela do objeto selecionado (`SelectionHistory.cs`). Mapeado com a sonda `clicks.flag` (`ClickProbe.cs`). Pedido do usuário; conferido no jogo. (2026-11-29)
 - [x] Versão 0.6.0 (csproj, mod.json, changelog) e release no GitHub (`DW2UIThemes-v0.6.0`). (2026-11-29)
-- [ ] 0.6.0 na Workshop pelo launcher (usuário).
+- [x] 0.6.0 publicada na Workshop pelo launcher (o `mod.json` não mudou). (2026-11-29)
 
 ## Perguntas em aberto
 
