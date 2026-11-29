@@ -46,6 +46,8 @@ While the game is running the DLL is locked: close the game to install a new DLL
 - **Map:**
   - **Keep selection when panning** (`KeepSelectionOnPan`, on by default): on a left press on the map the game selects what is under the cursor right away, so starting a pan on empty space cleared the selection. The mod holds that selection until the button is released and applies it only if the mouse moved 6 px or less (a click); after a drag it is dropped. With Shift or Ctrl the game's behavior is kept.
   - **Mouse buttons 4 and 5** (always on): back and forward in the selected object window's history, the same as its `<` and `>`.
+  - **Hovered system stays put** (always on): the game picks the hovered star system from the small name badges only, so moving the mouse inside a system's open panel closed it or switched to another system whose name badge lay underneath. While the mouse is inside the open panel of the hovered system, the mod keeps that system. With Refreshed Galaxy and Overlays, its bigger panels count too (found by reflection; without that mod, only the game's panel region).
+  - **System summary line** (always on): in the galaxy view, the line from an item in the system summary at the bottom to the object on the map used the system scale (the star as origin, divisor 25) with the galaxy camera and pointed far off. The mod hands it the galaxy's origin and divisor while it draws.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 - **Log:** `<game>\data\Logs\DW2UIThemes\DW2UIThemes.log`.
 
@@ -99,6 +101,8 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 - **Flags:** in the log folder, creating `toggle.flag` turns loud test colors on or off, and `dump.flag` writes every current color to `current-*.json`. The mod checks once per second.
 - **Border survey:** creating `borders.flag` in the log folder records for 3 seconds which controls draw borders, lines and textures, in which color, and which `ColorHelper` fields hold that color. The summary goes to the log, and the Stride UI elements (if any) to `stride-ui.log`. The drawing patches exist only while it records. This is how the dividers and the sub-tab outline were found.
 - **Click probe:** creating `clicks.flag` in the log folder records for 20 seconds the mouse and selection calls of the map and of the selected object window (arguments, the selection before the call, the calling methods). This is how the pan fix was found.
+- **Callout probe:** `callouts.flag` records for 20 seconds how the system summary draws the line to the map (its projection fields, the line's ends, where each scene's camera would put the object).
+- **Hover probe:** `hover.flag` records for 20 seconds which star system the map picks as hovered and which badge regions are under the mouse.
 - **Per-scheme dumps:** the hidden `DumpColors` option writes `scheme-<n>.json` on every scheme change.
 - **Reference:** `reference\scheme-<n>-<name>.json` are the game's 7 schemes, recorded in game.
 - **Workshop image:** `.\tools\build-thumbnail.ps1` renders `tools\thumbnail.html` with headless Edge and writes `UIThemes\preview.jpg` (2560×1440). The theme colors are copied into the HTML: when a theme changes, update the `THEMES` list there.
@@ -124,7 +128,11 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 | `WindowTitle.cs` | Title bar: dark mode and theme colors (DWM attributes) |
 | `MapPan.cs` | Keeps the selection when the map is panned with the left button |
 | `SelectionHistory.cs` | Mouse buttons 4 and 5 for the selected object window's back and forward |
+| `HoverHold.cs` | Keeps the hovered star system while the mouse is inside its open panel |
+| `CalloutFix.cs` | Galaxy origin and divisor for the system summary's line to the map |
 | `ClickProbe.cs` | `clicks.flag`: records mouse and selection calls |
+| `CalloutProbe.cs` | `callouts.flag`: records the system summary's line |
+| `HoverProbe.cs` | `hover.flag`: records how the hovered system is picked |
 | `MuteOnBlur.cs` | Mute when unfocused (Windows Core Audio sessions), `Ctrl+Alt+S` |
 | `Log.cs` | File log |
 

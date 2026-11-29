@@ -1,5 +1,15 @@
 UI Themes - changelog
 
+0.6.1 (2026-11-29)
+- Map: the open panel of a hovered star system stays on that system while the
+  mouse is inside it. The game kept checking the small name badges, so moving
+  over the panel closed it or switched to a nearby system whose name lay
+  underneath. Also follows the bigger panels of Refreshed Galaxy and Overlays.
+- Galaxy view: the line from an item in the system summary at the bottom (its
+  planets, ships and bases) to the object on the map now points at the object.
+  It used the system scale with the galaxy camera and went far off, often off
+  screen.
+
 0.6.0 (2026-11-29)
 - Pan the map without losing the selection: dragging the map with the left
   button no longer clears what you had selected (setting Keep selection when
