@@ -70,6 +70,11 @@ internal static class Diagnostics
             BorderSurvey.Start();
         }
         BorderSurvey.Check();
+        if (TakeFlag("clicks.flag"))
+        {
+            ClickProbe.Start();
+        }
+        ClickProbe.Check();
     }
 
     public static void Dump(string reason, int? scheme = null)

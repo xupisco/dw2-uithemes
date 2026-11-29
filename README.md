@@ -35,13 +35,17 @@ While the game is running the DLL is locked: close the game to install a new DLL
   | `Ctrl+Alt+-` | previous theme |
   | `Ctrl+Alt+0` | shows the current theme |
   | `Ctrl+Alt+S` | mute when unfocused on/off; the state shows on screen |
+  | mouse buttons 4 / 5 | back / forward in the selected object window (its `<` and `>`) |
 
   A theme or mute switched with a shortcut lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
 - **Window:** these came from Window Fit, the author's personal mod, merged in 0.6.0.
   - **Layout after resize** (always on): when the window is resized or moved to a monitor with another resolution, the game resizes the 3D view but leaves the panels laid out for the old size. Once the window stops changing (0.3 s), the mod lays the UI out again as the options' OK does (`SetScaling`, `SetCockpitUserInterface`, `SetMessageControlPositions`). Only with a game loaded, and not while the game resizes the window itself.
   - **Title bar** (`WindowTitle`: `Off`, `Dark`, `Theme`; `Theme` by default): in windowed mode the game's title bar is white. `Dark` asks Windows for the dark bar; `Theme` also paints it with the theme's `HeaderBackColor` and `HeaderForeColor` (Windows 11; Windows 10 stays dark) and follows theme switches; with the UI theme Off it is the plain dark bar.
   - **Mute when unfocused** (`MuteWhenUnfocused`, off by default): mutes the game's audio sessions in Windows (the volume mixer's switch) 0.5 s after another window takes the focus, and unmutes them when the game comes back. It never changes the game's volume settings, leaves sessions muted by the player alone, and a marker file undoes a mute left by a crash. `Ctrl+Alt+S` toggles it for the session.
-  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true}` in `options.json`.
+  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true, "KeepSelectionOnPan": true}` in `options.json`.
+- **Map:**
+  - **Keep selection when panning** (`KeepSelectionOnPan`, on by default): on a left press on the map the game selects what is under the cursor right away, so starting a pan on empty space cleared the selection. The mod holds that selection until the button is released and applies it only if the mouse moved 6 px or less (a click); after a drag it is dropped. With Shift or Ctrl the game's behavior is kept.
+  - **Mouse buttons 4 and 5** (always on): back and forward in the selected object window's history, the same as its `<` and `>`.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 - **Log:** `<game>\data\Logs\DW2UIThemes\DW2UIThemes.log`.
 
@@ -94,6 +98,7 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 - **Probes:** `UIThemes\probes\*.json` paint suspect fields with loud colors, to find out what each one paints. To use them, copy them to the game's `themes\` folder. They are not in the package.
 - **Flags:** in the log folder, creating `toggle.flag` turns loud test colors on or off, and `dump.flag` writes every current color to `current-*.json`. The mod checks once per second.
 - **Border survey:** creating `borders.flag` in the log folder records for 3 seconds which controls draw borders, lines and textures, in which color, and which `ColorHelper` fields hold that color. The summary goes to the log, and the Stride UI elements (if any) to `stride-ui.log`. The drawing patches exist only while it records. This is how the dividers and the sub-tab outline were found.
+- **Click probe:** creating `clicks.flag` in the log folder records for 20 seconds the mouse and selection calls of the map and of the selected object window (arguments, the selection before the call, the calling methods). This is how the pan fix was found.
 - **Per-scheme dumps:** the hidden `DumpColors` option writes `scheme-<n>.json` on every scheme change.
 - **Reference:** `reference\scheme-<n>-<name>.json` are the game's 7 schemes, recorded in game.
 - **Workshop image:** `.\tools\build-thumbnail.ps1` renders `tools\thumbnail.html` with headless Edge and writes `UIThemes\preview.jpg` (2560×1440). The theme colors are copied into the HTML: when a theme changes, update the `THEMES` list there.
@@ -117,6 +122,9 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 | `BorderSurvey.cs` | `borders.flag`: records what draws borders and in which color |
 | `Fit.cs` | Lays the UI out again after the player resizes the window |
 | `WindowTitle.cs` | Title bar: dark mode and theme colors (DWM attributes) |
+| `MapPan.cs` | Keeps the selection when the map is panned with the left button |
+| `SelectionHistory.cs` | Mouse buttons 4 and 5 for the selected object window's back and forward |
+| `ClickProbe.cs` | `clicks.flag`: records mouse and selection calls |
 | `MuteOnBlur.cs` | Mute when unfocused (Windows Core Audio sessions), `Ctrl+Alt+S` |
 | `Log.cs` | File log |
 

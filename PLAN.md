@@ -85,6 +85,7 @@ Atualizado em 2026-11-25.
 - [x] Window Fit dentro do UI Themes (`Fit.cs`, `WindowTitle.cs`, `MuteOnBlur.cs`): redimensionamento sempre ligado; setting `WindowTitle` (Off, Dark, Theme; padrão Theme, com `HeaderBackColor`/`HeaderForeColor` no Windows 11; com o tema Off fica Dark, escolha do usuário, porque as cores do jogo davam #080808 com texto laranja); setting `MuteWhenUnfocused` (padrão desligado) e `Ctrl+Alt+S` para alternar na sessão. Pedido do usuário: um mod só. (2026-11-29)
 - [x] Conferido no jogo: moldura, título (Theme, troca de tema, Off escuro), mute sem foco e `Ctrl+Alt+S`. O mute falhava às vezes (classe `MMDeviceEnumerator` de outro assembly, ver FINDINGS); corrigido no UI Themes e no Overview. Window Fit apagado (pasta do repositório, mod e logs no jogo). (2026-11-29)
 - [x] `Ctrl+Alt+M` não chegava ao jogo: outro programa do PC tem esse atalho global (`RegisterHotKey` recusou com erro 1409). Trocado por `Ctrl+Alt+S` (livre). (2026-11-29)
+- [x] Pan do mapa sem perder a seleção (`MapPan.cs`, setting `KeepSelectionOnPan`, padrão ligado) e botões 4/5 do mouse no histórico da janela do objeto selecionado (`SelectionHistory.cs`). Mapeado com a sonda `clicks.flag` (`ClickProbe.cs`). Pedido do usuário; conferido no jogo. (2026-11-29)
 - [ ] Versão e publicação.
 
 ## Perguntas em aberto

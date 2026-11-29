@@ -83,6 +83,7 @@ internal static class Core
         Install("Window title bar", WindowTitle.Install);
         // Installed even when off, so a mute left by a crash in an earlier session still gets undone.
         Install("Mute when unfocused", MuteOnBlur.Install);
+        Install("Keep selection on pan", MapPan.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -96,6 +97,7 @@ internal static class Core
         string theme = "Basalt";
         string title = "Theme";
         bool mute = false;
+        bool keepSelection = true;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -109,6 +111,10 @@ internal static class Core
             {
                 title = w.GetString();
             }
+            if (root.TryGetProperty("KeepSelectionOnPan", out var k) && k.ValueKind == JsonValueKind.False)
+            {
+                keepSelection = false;
+            }
             mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
                 && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
@@ -119,7 +125,8 @@ internal static class Core
         Themes.Select(theme, source);
         WindowTitle.Current = WindowTitle.Parse(title);
         MuteOnBlur.Enabled = mute;
-        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")} ({source}).");
+        MapPan.Enabled = keepSelection;
+        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")} ({source}).");
     }
 
     /// <summary>The game's brief on-screen message (theme name, toggles).</summary>
@@ -172,6 +179,10 @@ internal static class Core
             {
                 Themes.Hotkeys(input);
                 MuteHotkey(input);
+            }
+            if (input != null && input.HasMouse)
+            {
+                SelectionHistory.MouseButtons(__instance, input);
             }
             Diagnostics.CheckFlags();
         }

@@ -6,6 +6,9 @@
     {"key": "WindowTitle", "type": "enum", "label": "Title bar", "description": "The game window's title bar in windowed mode. Off: as Windows draws it (white for the game). Dark: the dark bar of dark-themed apps. Theme: the theme's header colors (Windows 11; Dark on Windows 10 and with the UI theme Off).", "options": ["Off", "Dark", "Theme"], "default": "Theme"},
     {"key": "MuteWhenUnfocused", "type": "bool", "label": "Mute when unfocused", "description": "Mutes the game's sound while another window has the focus, and unmutes it when you come back. In game, Ctrl+Alt+S turns it on or off for the session.", "default": false}
   ],
+  "Map": [
+    {"key": "KeepSelectionOnPan", "type": "bool", "label": "Keep selection when panning", "description": "Dragging the map with the left button no longer clears the selection; a click on empty space still does.", "default": true}
+  ],
   "Developer": [
     {"key": "DumpColors", "type": "bool", "label": "Dump colors on scheme change", "description": "Writes every interface color to data\\Logs\\DW2UIThemes\\scheme-n.json each time the game applies a color scheme.", "default": false, "hidden": true}
   ]
