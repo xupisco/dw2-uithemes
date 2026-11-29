@@ -95,7 +95,7 @@ Atualizado em 2026-11-25.
 - [x] Changelog, README e texto da Workshop (em inglês, 7604 caracteres) com a correção da linha e o painel do sistema que não troca. (2026-11-29)
 - [x] Versão 0.6.1 (csproj, mod.json, changelog) e install (DLL 0.6.1.0). (2026-11-29)
 - [x] Push e release no GitHub (`DW2UIThemes-v0.6.1`). (2026-11-29)
-- [ ] 0.6.1 publicada na Workshop pelo launcher; manifestos de volta.
+- [x] 0.6.1 publicada na Workshop pelo launcher (manifestos instalados iguais aos do repositório). (2026-11-29)
 - [-] Naves de um grupo aberto do painel do sistema saindo pela borda: causa achada (regiões montadas para uma posição antiga do painel, ver FINDINGS), correção deixada de lado pelo usuário. (2026-11-29)
 - [x] Ideia do usuário: com o mouse em cima do painel aberto de um sistema no mapa, o sistema de baixo não deveria abrir. `HoverHold.cs` mantém o sistema em hover enquanto o mouse está no painel aberto (região do jogo ou painel do Refreshed Galaxy and Overlays), sempre ligado. Mapeado com a sonda `hover.flag` (`HoverProbe.cs`); ver FINDINGS. Conferido no jogo pelo usuário. (2026-11-29)
 - [ ] Opcional: ver sem o Refreshed se o jogo puro também troca (decide se vale avisar o autor do Refreshed).
