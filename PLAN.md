@@ -86,7 +86,8 @@ Atualizado em 2026-11-25.
 - [x] Conferido no jogo: moldura, título (Theme, troca de tema, Off escuro), mute sem foco e `Ctrl+Alt+S`. O mute falhava às vezes (classe `MMDeviceEnumerator` de outro assembly, ver FINDINGS); corrigido no UI Themes e no Overview. Window Fit apagado (pasta do repositório, mod e logs no jogo). (2026-11-29)
 - [x] `Ctrl+Alt+M` não chegava ao jogo: outro programa do PC tem esse atalho global (`RegisterHotKey` recusou com erro 1409). Trocado por `Ctrl+Alt+S` (livre). (2026-11-29)
 - [x] Pan do mapa sem perder a seleção (`MapPan.cs`, setting `KeepSelectionOnPan`, padrão ligado) e botões 4/5 do mouse no histórico da janela do objeto selecionado (`SelectionHistory.cs`). Mapeado com a sonda `clicks.flag` (`ClickProbe.cs`). Pedido do usuário; conferido no jogo. (2026-11-29)
-- [x] Versão 0.6.0 (csproj, mod.json, changelog). Publicação pelo usuário. (2026-11-29)
+- [x] Versão 0.6.0 (csproj, mod.json, changelog) e release no GitHub (`DW2UIThemes-v0.6.0`). (2026-11-29)
+- [ ] 0.6.0 na Workshop pelo launcher (usuário).
 
 ## Perguntas em aberto
 
