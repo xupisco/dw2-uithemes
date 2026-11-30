@@ -118,7 +118,7 @@ Atualizado em 2026-11-25.
 - [x] Changelog, README e texto da Workshop ("NEW IN 0.7"). Versão 0.7.1 (csproj, mod.json, changelog). (2026-11-30)
 - [x] Push e release no GitHub (`DW2UIThemes-v0.7.1`). (2026-11-30)
 - [x] Install da 0.7.1 (DLL 0.7.1.0). (2026-11-30)
-- [ ] Publicar na Workshop pelo launcher e trazer de volta os manifestos, se mudarem.
+- [x] 0.7.1 publicada na Workshop pelo launcher (manifestos instalados iguais aos do repositório). (2026-11-30)
 - [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
 
 ## Perguntas em aberto
