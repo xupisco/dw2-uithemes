@@ -55,7 +55,9 @@ internal static class PanelOpacity
         }
         h.Patch(AccessTools.PropertyGetter(typeof(DWControl), nameof(DWControl.Opacity)),
             postfix: new HarmonyMethod(typeof(PanelOpacity), nameof(OpacityPostfix)));
-        foreach (var m in AccessTools.GetDeclaredMethods(typeof(SelectionPanel)).Where(m => m.Name == "Render"))
+        // The selected object window, and the message log list (its rows alternate dark see-through bands).
+        foreach (var m in new[] { typeof(SelectionPanel), typeof(CollapsiblePanelList) }
+            .SelectMany(AccessTools.GetDeclaredMethods).Where(m => m.Name == "Render"))
         {
             h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(SelectionRenderPrefix)),
                 finalizer: new HarmonyMethod(typeof(PanelOpacity), nameof(SelectionRenderFinalizer)));
@@ -90,8 +92,9 @@ internal static class PanelOpacity
 
     /// <summary>
     /// The selected-object window draws its rows over the object's picture: dark see-through bands (black at 0.88
-    /// behind the type and quality lines, gray at 0.5 on alternate rows). Those dark fills move toward solid; lighter
-    /// ones (button backgrounds) keep theirs.
+    /// behind the type and quality lines, gray at 0.5 on alternate rows); the message log list (CollapsiblePanelList)
+    /// alternates dark see-through rows too. Those dark fills move toward solid; lighter ones (button backgrounds)
+    /// keep theirs.
     /// </summary>
     private static void FillPrefix(ref Color color)
     {

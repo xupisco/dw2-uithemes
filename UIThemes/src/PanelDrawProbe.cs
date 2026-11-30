@@ -79,7 +79,11 @@ internal static class PanelDrawProbe
                     }
                 }
             }
-            foreach (var m in AccessTools.GetDeclaredMethods(typeof(SpriteBatch)).Where(m => m.Name == "Draw"))
+            // The game's own fills too: methods compiled before the probe can have SpriteBatch.Draw inlined, so a
+            // patch on Draw misses them (the message log rows and the hover box, 2026-11-30). The game's methods
+            // are never inlined.
+            foreach (var m in AccessTools.GetDeclaredMethods(typeof(SpriteBatch)).Where(m => m.Name == "Draw")
+                .Concat(AccessTools.GetDeclaredMethods(typeof(DistantWorlds.Types.DrawingHelper)).Where(m => m.Name.StartsWith("Fill"))))
             {
                 harmony.Patch(m, prefix: new HarmonyMethod(typeof(PanelDrawProbe), nameof(DrawPrefix)));
                 n++;
@@ -156,11 +160,15 @@ internal static class PanelDrawProbe
                         alpha = c4.A;
                         color = $"({c4.R:0.##},{c4.G:0.##},{c4.B:0.##},{c4.A:0.##})";
                         break;
-                    case Color c when ps[i].Name == "color":
+                    case Color c when ps[i].Name is "color" or "color1":
                         alpha = c.A / 255f;
                         color = $"#{c.R:X2}{c.G:X2}{c.B:X2}{c.A:X2}";
                         break;
-                    case RectangleF r when ps[i].Name == "destinationRectangle":
+                    case Rectangle ri when ps[i].Name == "rectangle":
+                        where = $"{ri.X},{ri.Y} {ri.Width}x{ri.Height}";
+                        size = new Vector2(ri.Width, ri.Height);
+                        break;
+                    case RectangleF r when ps[i].Name is "destinationRectangle" or "rectangle":
                         where = $"{r.X:0},{r.Y:0} {r.Width:0}x{r.Height:0}";
                         size = new Vector2(r.Width, r.Height);
                         break;

@@ -1,5 +1,9 @@
 UI Themes - changelog
 
+0.7.1 (2026-11-30)
+- Panel opacity also covers the rows of the message log list (All Messages),
+  which alternated dark see-through bands over the map.
+
 0.7.0 (2026-11-30)
 - New setting Panel opacity: from 0 (the game's look) to 1 (solid panels),
   the same way everywhere. Covers the empire details beside the diplomacy

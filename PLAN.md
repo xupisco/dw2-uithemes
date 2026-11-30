@@ -108,7 +108,14 @@ Atualizado em 2026-11-25.
 - [x] Setting **Font**: Barlow, Fira Sans, Lato, Rajdhani, Titillium Web (Google Fonts, OFL, em `UIThemes\fonts` com os `OFL.txt`) ou arquivo próprio. Conferido no jogo com Segoe UI e Lato (escolha do usuário). Pedido do usuário. (2026-11-30)
 - [x] README, changelog e texto da Workshop (7540 caracteres; saiu o "NEW IN 0.6.1"). Versão 0.7.0 (csproj, mod.json, changelog). (2026-11-30)
 - [x] Push e release no GitHub (`DW2UIThemes-v0.7.0`, zip de 1853 KB com as fontes). (2026-11-30)
-- [ ] Install da 0.7.0 com o jogo fechado.
+- [x] Install da 0.7.0 (DLL 0.7.0.0). (2026-11-30)
+- [x] 0.7.0 não foi para a Workshop: a 0.7.1 saiu antes.
+
+### 0.7.1 (2026-11-30)
+
+- [x] Linhas da lista de mensagens (All Messages) seguem a Panel opacity (`CollapsiblePanelList`). Conferido no jogo. Achado do usuário. (2026-11-30)
+- [x] Sonda de desenho intercepta também os `DrawingHelper.Fill*` (ver FINDINGS, inlining). (2026-11-30)
+- [x] Changelog, README e texto da Workshop ("NEW IN 0.7"). Versão 0.7.1 (csproj, mod.json, changelog). (2026-11-30)
 - [ ] Publicar na Workshop pelo launcher e trazer de volta os manifestos, se mudarem.
 - [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
 
