@@ -100,6 +100,16 @@ Atualizado em 2026-11-25.
 - [x] Ideia do usuário: com o mouse em cima do painel aberto de um sistema no mapa, o sistema de baixo não deveria abrir. `HoverHold.cs` mantém o sistema em hover enquanto o mouse está no painel aberto (região do jogo ou painel do Refreshed Galaxy and Overlays), sempre ligado. Mapeado com a sonda `hover.flag` (`HoverProbe.cs`); ver FINDINGS. Conferido no jogo pelo usuário. (2026-11-29)
 - [ ] Opcional: ver sem o Refreshed se o jogo puro também troca (decide se vale avisar o autor do Refreshed).
 
+### 0.7.0 (2026-11-30)
+
+- [x] Settings Keeper 1.0.56 tirava botões e bordas do tema (postfix de `SetColorScheme` com prioridade 0, igual à nossa) e repintava o menu principal. Postfix do tema em `Priority.Last - 1000` e `MenuButtons.cs`. Conferido no jogo. (2026-11-30)
+- [x] `HoverHold`: com o Refreshed, só segura o sistema enquanto o painel dele é desenhado (o clique ia para um painel já fechado). Conferido no jogo. (2026-11-30)
+- [x] Setting **Panel opacity** (0 a 1, mesma regra em todo lugar): preview, painéis com alvo abaixo de 1 (líder em hover), seções do menu, fundos (inclusive `HoverInfoBackColor`), degradê dos painéis grandes, faixas da janela do objeto selecionado. Mapeado com as sondas `opacity.flag`, `paneldraw.flag` e `drawall.flag`. Conferido no jogo. Pedido do usuário. (2026-11-30)
+- [x] Setting **Font**: Barlow, Fira Sans, Lato, Rajdhani, Titillium Web (Google Fonts, OFL, em `UIThemes\fonts` com os `OFL.txt`) ou arquivo próprio. Conferido no jogo com Segoe UI e Lato (escolha do usuário). Pedido do usuário. (2026-11-30)
+- [x] README, changelog e texto da Workshop (7540 caracteres; saiu o "NEW IN 0.6.1"). Versão 0.7.0 (csproj, mod.json, changelog). (2026-11-30)
+- [ ] Install da 0.7.0 com o jogo fechado.
+- [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)

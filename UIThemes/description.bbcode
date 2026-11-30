@@ -1,19 +1,13 @@
 [h1]UI Themes[/h1]
 
-[h1]New colors for the game's interface: panels, buttons, tabs, lists and tooltips. Five themes included, switchable in game. Plus: pan the map without losing your selection.[/h1]
+[h1]New colors for the game's interface: panels, buttons, tabs, lists and tooltips. Five themes included, switchable in game. Plus: solid panels, a choice of fonts, and panning the map without losing your selection.[/h1]
 
-[h2]/========== NEW IN 0.6.1 ==========\[/h2]
+[h2]/========== NEW IN 0.7.0 ==========\[/h2]
 [list]
-[*][b]Star system panels stay put.[/b] Move the mouse over a hovered system's open panel and it no longer closes or jumps to a neighbor whose name sits underneath. Works with the bigger panels of Refreshed Galaxy and Overlays too.
-[*][b]System summary line fixed:[/b] in the galaxy view, hovering a planet, ship or base in the system summary at the bottom draws its line to the right object again, instead of far off screen.
-[/list]
-
-[h2]/========== NEW IN 0.6.0 ==========\[/h2]
-[list]
-[*][b]Pan the map without losing your selection.[/b] Dragging the map with the left button used to clear whatever you had selected, the moment you pressed the button. Now your fleet, ship or planet stays selected while you look around; a plain click on empty space still clears it, as before.
-[*][b]Mouse buttons 4 and 5[/b] go back and forward through the selected object window, like its arrows.
-[*][b]Window extras:[/b] the UI follows the window when you resize it or move it to another monitor, a dark or themed title bar, and an optional mute while the game is in the background.
-[*]The selected object window's frame now follows the theme too.
+[*][b]Panel opacity:[/b] make the panels solid, or anything in between. Panels that fade toward the bottom (an empire's details), the boxes that open when you hover a list item, a leader's details on hover and the rows of the selected object window stop showing the map through them. 0 keeps the game's look.
+[*][b]Font:[/b] the interface text in Barlow, Fira Sans, Lato, Rajdhani or Titillium Web, free fonts shipped with the mod, or any .ttf file you have.
+[*][b]Settings Keeper 1.0.56:[/b] its extra color schemes no longer take over the theme's buttons, borders and main menu.
+[*]Hovered star systems: a click no longer goes to a system whose panel has already closed.
 [/list]
 
 [h2]/========== REQUIREMENTS ==========\[/h2]
@@ -67,11 +61,13 @@ Buttons, tabs and list selections already on screen switch along with the theme.
 On the mod's settings page in the DW2 Mod Launcher:
 [list]
 [*][b]UI theme[/b] (Basalt by default): Off, Amethyst, Basalt, Graphite, Obsidian or Synthwave.
+[*][b]Panel opacity[/b] (0 by default): from 0, the game's look, to 1, solid panels.
+[*][b]Font[/b] (Game by default): Barlow, Fira Sans, Lato, Rajdhani, Titillium Web, or Custom file with a .ttf of yours. Needs a restart; wider fonts can crowd narrow columns.
 [*][b]Title bar[/b] (Theme by default): Off, Dark or Theme.
 [*][b]Mute when unfocused[/b] (off by default).
 [*][b]Keep selection when panning[/b] (on by default).
 [/list]
-Without the launcher, create [i]options.json[/i] in the mod's folder with [i]{"Theme": "Graphite", "WindowTitle": "Dark", "MuteWhenUnfocused": true}[/i].
+Without the launcher, create [i]options.json[/i] in the mod's folder with [i]{"Theme": "Graphite", "PanelOpacity": 1, "Font": "Lato"}[/i].
 
 [h2]/========== MAKE YOUR OWN THEME ==========\[/h2]
 Themes are plain JSON files in the mod's [i]themes[/i] folder. The easiest way to make one is the theme editor, [url=https://xupisco.github.io/dw2-uithemes/]online here[/url] and also in the mod's folder:
@@ -97,6 +93,7 @@ Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an
 [*][b]Doesn't change any game data or saves.[/b] Colors are changed in memory only. Muting uses the Windows volume mixer, never the game's volume settings.
 [*][b]Works in existing saves.[/b] Safe to add or remove at any time.
 [*][b]Refreshed mods:[/b] tested together with the DW2 Refreshed series.
+[*][b]Fonts:[/b] from Google Fonts, under the SIL Open Font License (licenses in the mod's [i]fonts[/i] folder).
 [*][b]Other UI mods:[/b] a mod that also changes interface colors may override some of the theme, or the other way around.
 [/list]
 

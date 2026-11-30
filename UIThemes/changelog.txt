@@ -1,12 +1,17 @@
 UI Themes - changelog
 
-Unreleased
+0.7.0 (2026-11-30)
 - New setting Panel opacity: from 0 (the game's look) to 1 (solid panels),
   the same way everywhere. Covers the empire details beside the diplomacy
   list and other panels that fade out toward the bottom, the preview
   windows, the sections of the top-left menu, the panel backgrounds, the
   info box beside a hovered list item and the dark bands behind the rows of
   the selected-object window.
+- New setting Font: the interface text in Barlow, Fira Sans, Lato, Rajdhani
+  or Titillium Web (free fonts shipped with the mod, SIL Open Font License),
+  or in any .ttf file. Game keeps the game's own. Needs a restart.
+- A leader's details shown while the character is hovered in the list follow
+  Panel opacity too.
 - Settings Keeper 1.0.56: the theme's buttons and borders win again over the
   accent-tinted ones its extra color schemes now give every scheme, and the
   main menu buttons keep the theme's colors.

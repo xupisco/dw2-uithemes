@@ -1,6 +1,6 @@
 # DW2 UI Themes
 
-A Distant Worlds 2 mod that recolors the game's interface with themes, and lets you pan the map without losing the selection. Themes are plain JSON files, and the visual editor in `tools\` creates them.
+A Distant Worlds 2 mod that recolors the game's interface with themes, can make its panels solid and change its font, and lets you pan the map without losing the selection. Themes are plain JSON files, and the visual editor in `tools\` creates them.
 
 - Findings about the game and the color map: [FINDINGS.md](FINDINGS.md) (development notes, in Portuguese)
 - Status and next steps: [PLAN.md](PLAN.md) (in Portuguese)
@@ -15,7 +15,7 @@ Requirements: .NET SDK (8 or newer) and the game installed.
 
 The script:
 1. builds `UIThemes\` in Release;
-2. copies the DLL, `mod.json`, `settings.schema.json`, `dw2modlauncher.json`, `changelog.txt`, `description.bbcode`, `preview.jpg`, `theme-editor.html` and the `themes\` folder to `<game>\mods\DW2UIThemes\`;
+2. copies the DLL, `mod.json`, `settings.schema.json`, `dw2modlauncher.json`, `changelog.txt`, `description.bbcode`, `preview.jpg`, `theme-editor.html` and the `themes\` and `fonts\` folders to `<game>\mods\DW2UIThemes\`;
 3. adds `mods/DW2UIThemes` to `mods.json` and to the launcher's `mods.<profile>.json`, keeping a `*.uithemes_backup` copy.
 
 Options:
@@ -42,12 +42,16 @@ While the game is running the DLL is locked: close the game to install a new DLL
   - **Layout after resize** (always on): when the window is resized or moved to a monitor with another resolution, the game resizes the 3D view but leaves the panels laid out for the old size. Once the window stops changing (0.3 s), the mod lays the UI out again as the options' OK does (`SetScaling`, `SetCockpitUserInterface`, `SetMessageControlPositions`). Only with a game loaded, and not while the game resizes the window itself.
   - **Title bar** (`WindowTitle`: `Off`, `Dark`, `Theme`; `Theme` by default): in windowed mode the game's title bar is white. `Dark` asks Windows for the dark bar; `Theme` also paints it with the theme's `HeaderBackColor` and `HeaderForeColor` (Windows 11; Windows 10 stays dark) and follows theme switches; with the UI theme Off it is the plain dark bar.
   - **Mute when unfocused** (`MuteWhenUnfocused`, off by default): mutes the game's audio sessions in Windows (the volume mixer's switch) 0.5 s after another window takes the focus, and unmutes them when the game comes back. It never changes the game's volume settings, leaves sessions muted by the player alone, and a marker file undoes a mute left by a crash. `Ctrl+Alt+S` toggles it for the session.
-  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true, "KeepSelectionOnPan": true}` in `options.json`.
+  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true, "KeepSelectionOnPan": true, "PanelOpacity": 1, "Font": "Lato"}` in `options.json`.
 - **Map:**
   - **Keep selection when panning** (`KeepSelectionOnPan`, on by default): on a left press on the map the game selects what is under the cursor right away, so starting a pan on empty space cleared the selection. The mod holds that selection until the button is released and applies it only if the mouse moved 6 px or less (a click); after a drag it is dropped. With Shift or Ctrl the game's behavior is kept.
   - **Mouse buttons 4 and 5** (always on): back and forward in the selected object window's history, the same as its `<` and `>`.
   - **Hovered system stays put** (always on): the game picks the hovered star system from the small name badges only, so moving the mouse inside a system's open panel closed it or switched to another system whose name badge lay underneath. While the mouse is inside the open panel of the hovered system, the mod keeps that system. With Refreshed Galaxy and Overlays, its bigger panels count too (found by reflection; without that mod, only the game's panel region).
   - **System summary line** (always on): in the galaxy view, the line from an item in the system summary at the bottom to the object on the map used the system scale (the star as origin, divisor 25) with the galaxy camera and pointed far off. The mod hands it the galaxy's origin and divisor while it draws.
+- **Panels and text:**
+  - **Panel opacity** (`PanelOpacity`, 0 to 1, 0 by default): how solid the panels are over the map. 0 is the game's look; 1 is solid. Every see-through part moves that far toward solid (game + (solid − game) × setting): the preview windows (`UserInterfaceController.PreviewWindowOpacity`, game 0.8), panels that settle below full opacity such as a leader's details on hover (target 0.85), the top-left menu sections, the panel background colors (`BackColorLightTransparent*`, `MainViewHeaderBackColor`, `HoverInfoBackColor`), the fading gradient behind big panels such as an empire's details (a solid layer underneath), and the dark bands behind the selected object window's rows. Works with the UI theme Off too.
+  - **Font** (`Font`: `Game`, `Barlow`, `Fira Sans`, `Lato`, `Rajdhani`, `Titillium Web`, `Custom file`; `Game` by default): the game draws all its text with one family of pre-built bitmap fonts (42: regular and bold, sizes 4 to 48). The mod puts a Stride dynamic font of the same size in place of each, rasterized from the chosen .ttf. Stride's dynamic fonts read only the game's content database, so a prefix on its private `FontManager.LoadFontInMemory` hands it the file's bytes. With `Custom file`, `FontRegular` and `FontBold` take a path or a file name in the Windows Fonts folder (`segoeui.ttf`, `segoeuib.ttf`). Needs a restart. Wider fonts can crowd narrow columns.
+- **Settings Keeper:** its extra color schemes (1.0.56) recolor buttons, borders and the overlay tint in every scheme from a `SetColorScheme` postfix at priority 0, and the main menu buttons after the menu is built. The theme's postfix runs below `Priority.Last`, and the main menu buttons get back their colors while a theme is on.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 - **Log:** `<game>\data\Logs\DW2UIThemes\DW2UIThemes.log`.
 
@@ -103,6 +107,7 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 - **Click probe:** creating `clicks.flag` in the log folder records for 20 seconds the mouse and selection calls of the map and of the selected object window (arguments, the selection before the call, the calling methods). This is how the pan fix was found.
 - **Callout probe:** `callouts.flag` records for 20 seconds how the system summary draws the line to the map (its projection fields, the line's ends, where each scene's camera would put the object).
 - **Hover probe:** `hover.flag` records for 20 seconds which star system the map picks as hovered and which badge regions are under the mouse.
+- **Opacity probes:** `opacity.flag` lists, once, every visible control that draws see-through (opacity, target opacity, background) with its parents and the control under the mouse. `paneldraw.flag` records for 3 seconds the see-through draws made inside the empire panel and the selected object window; `drawall.flag` the same anywhere on screen, with the minimum size read from the file ("150 15"). For a box that only exists while hovered, create the flag with a delay: clicking outside the game closes it.
 - **Per-scheme dumps:** the hidden `DumpColors` option writes `scheme-<n>.json` on every scheme change.
 - **Reference:** `reference\scheme-<n>-<name>.json` are the game's 7 schemes, recorded in game.
 - **Workshop image:** `.\tools\build-thumbnail.ps1` renders `tools\thumbnail.html` with headless Edge and writes `UIThemes\preview.jpg` (2560×1440). The theme colors are copied into the HTML: when a theme changes, update the `THEMES` list there.
@@ -130,6 +135,10 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 | `SelectionHistory.cs` | Mouse buttons 4 and 5 for the selected object window's back and forward |
 | `HoverHold.cs` | Keeps the hovered star system while the mouse is inside its open panel |
 | `CalloutFix.cs` | Galaxy origin and divisor for the system summary's line to the map |
+| `PanelOpacity.cs` | Panel opacity: preview windows, panel opacity targets, menu sections, background alphas, gradient underlay, selected object window bands |
+| `FontSwap.cs` | Font: dynamic fonts from a .ttf in place of the game's bitmap fonts |
+| `MenuButtons.cs` | Main menu buttons keep the theme's colors over Settings Keeper's recolor |
+| `OpacityProbe.cs`, `PanelDrawProbe.cs` | `opacity.flag`, `paneldraw.flag`, `drawall.flag`: what makes a panel see-through |
 | `ClickProbe.cs` | `clicks.flag`: records mouse and selection calls |
 | `CalloutProbe.cs` | `callouts.flag`: records the system summary's line |
 | `HoverProbe.cs` | `hover.flag`: records how the hovered system is picked |
@@ -141,6 +150,8 @@ Patches are installed per feature, each with its own Harmony id. If one fails, t
 ## Credits
 
 Made by Leandro with the help of Claude, Anthropic's AI assistant, which wrote much of the code, the tools and the documentation.
+
+The fonts in `UIThemes\fonts` come from [Google Fonts](https://github.com/google/fonts) under the SIL Open Font License 1.1 (each folder has its `OFL.txt`): Barlow (The Barlow Project Authors), Fira Sans (The Mozilla Foundation and Telefonica S.A.), Lato (Łukasz Dziedzic), Rajdhani (Indian Type Foundry) and Titillium Web (Accademia di Belle Arti di Urbino).
 
 ## License
 

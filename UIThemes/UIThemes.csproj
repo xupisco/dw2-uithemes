@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>DW2UIThemes</AssemblyName>
     <RootNamespace>DW2UIThemes</RootNamespace>
-    <Version>0.6.1</Version>
+    <Version>0.7.0</Version>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
@@ -41,6 +41,8 @@
     <None Include="preview.jpg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\tools\theme-editor.html" Link="theme-editor.html" CopyToOutputDirectory="PreserveNewest" />
     <None Include="themes\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Free fonts (SIL Open Font License, each with its OFL.txt) for the Font option. -->
+    <None Include="fonts\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

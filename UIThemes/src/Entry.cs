@@ -92,7 +92,7 @@ internal static class Core
         Install("Hold hovered system", HoverHold.Install);
         Install("Main menu buttons", MenuButtons.Install);
         Install("Panel opacity", PanelOpacity.Install);
-        Install("Font (prototype)", FontSwap.Install);
+        Install("Font", FontSwap.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -108,7 +108,7 @@ internal static class Core
         bool mute = false;
         bool keepSelection = true;
         float panelOpacity = 0f;
-        string fontRegular = null, fontBold = null;
+        string font = "Game", fontRegular = null, fontBold = null;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -129,6 +129,10 @@ internal static class Core
                 {
                     panelOpacity = os;
                 }
+            }
+            if (root.TryGetProperty("Font", out var fn) && fn.ValueKind == JsonValueKind.String)
+            {
+                font = fn.GetString();
             }
             if (root.TryGetProperty("FontRegular", out var fr) && fr.ValueKind == JsonValueKind.String)
             {
@@ -159,7 +163,7 @@ internal static class Core
         Themes.Select(theme, source);
         try
         {
-            FontSwap.Configure(fontRegular, fontBold);
+            FontSwap.Configure(font, fontRegular, fontBold);
         }
         catch (Exception e)
         {

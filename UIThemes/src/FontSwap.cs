@@ -8,7 +8,7 @@ using Stride.Graphics.Font;
 namespace DW2UIThemes;
 
 /// <summary>
-/// Prototype (2026-11-30): the interface font from a TTF file. The game draws all its text with one family of
+/// The interface font from a TTF file (option Font: a font shipped in the mod's fonts folder, or a custom file). The game draws all its text with one family of
 /// pre-built bitmap fonts (DistantWorlds.Types.FontManager keeps a list of regular and one of bold sizes; the
 /// UserInterfaceHelper.Font* fields and each DWControl's FontNormal/Bold, FontLarge/Bold hold copies). We put a
 /// Stride dynamic font of the same size in place of each, rasterized from the chosen file.
@@ -16,9 +16,9 @@ namespace DW2UIThemes;
 /// Stride's dynamic fonts read "fonts/&lt;name&gt;[ Bold].ttf" from the game's content database, not from disk; a
 /// prefix on its private Stride.Graphics.Font.FontManager.LoadFontInMemory hands it the file's bytes for our names.
 ///
-/// Options (hidden, developer): FontRegular and FontBold, a .ttf path or a file name in the Windows Fonts folder.
-/// Bold falls back to regular. Empty: the game's fonts. Applied when the game builds its fonts, so a change needs
-/// a restart. Also logs the game's fonts (size, type) once, as a probe.
+/// Options: Font ("Game", a bundled font, or "Custom file"); with Custom file, FontRegular and FontBold, a .ttf path
+/// or a file name in the Windows Fonts folder (bold falls back to regular). Applied when the game builds its fonts,
+/// so a change needs a restart. Also logs the game's fonts (size, type) once.
 /// </summary>
 internal static class FontSwap
 {
@@ -48,9 +48,38 @@ internal static class FontSwap
             postfix: new HarmonyMethod(typeof(FontSwap), nameof(InitializePostfix)));
     }
 
-    /// <summary>From the options. Takes effect when the game builds its fonts.</summary>
-    public static void Configure(string regular, string bold)
+    /// <summary>The fonts shipped in the mod's fonts folder (SIL Open Font License): option name, folder, file prefix.</summary>
+    private static readonly (string Name, string Folder, string Prefix)[] Bundled =
     {
+        ("Barlow", "Barlow", "Barlow"),
+        ("Fira Sans", "FiraSans", "FiraSans"),
+        ("Lato", "Lato", "Lato"),
+        ("Rajdhani", "Rajdhani", "Rajdhani"),
+        ("Titillium Web", "TitilliumWeb", "TitilliumWeb"),
+    };
+
+    /// <summary>
+    /// From the options: "Game", one of the bundled fonts, or "Custom file" with the two file options. Takes effect
+    /// when the game builds its fonts.
+    /// </summary>
+    public static void Configure(string font, string customRegular, string customBold)
+    {
+        string regular = null, bold = null;
+        font = string.IsNullOrWhiteSpace(font) ? "Game" : font.Trim();
+        if (Bundled.FirstOrDefault(b => b.Name.Equals(font, StringComparison.OrdinalIgnoreCase)) is { Name: not null } b)
+        {
+            regular = Path.Combine(Core.ModDir, "fonts", b.Folder, $"{b.Prefix}-Regular.ttf");
+            bold = Path.Combine(Core.ModDir, "fonts", b.Folder, $"{b.Prefix}-Bold.ttf");
+        }
+        else if (font.Equals("Custom file", StringComparison.OrdinalIgnoreCase))
+        {
+            regular = customRegular;
+            bold = customBold;
+        }
+        else if (!font.Equals("Game", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.Warn($"Font \"{font}\" is not one the mod knows; using the game's fonts.");
+        }
         Regular = Resolve(regular);
         Bold = Resolve(bold) ?? Regular;
         files.Clear();
@@ -58,7 +87,7 @@ internal static class FontSwap
         {
             files[$"fonts/{RegularName}.ttf"] = Regular;
             files[$"fonts/{BoldName}.ttf"] = Bold;
-            Log.Info($"Font: {Regular}, bold {Bold}.");
+            Log.Info($"Font {font}: {Regular}, bold {Bold}.");
         }
         else if (!string.IsNullOrWhiteSpace(regular))
         {
