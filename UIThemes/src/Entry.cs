@@ -92,6 +92,7 @@ internal static class Core
         Install("Hold hovered system", HoverHold.Install);
         Install("Main menu buttons", MenuButtons.Install);
         Install("Panel opacity", PanelOpacity.Install);
+        Install("Font (prototype)", FontSwap.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -107,6 +108,7 @@ internal static class Core
         bool mute = false;
         bool keepSelection = true;
         float panelOpacity = 0f;
+        string fontRegular = null, fontBold = null;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -128,6 +130,14 @@ internal static class Core
                     panelOpacity = os;
                 }
             }
+            if (root.TryGetProperty("FontRegular", out var fr) && fr.ValueKind == JsonValueKind.String)
+            {
+                fontRegular = fr.GetString();
+            }
+            if (root.TryGetProperty("FontBold", out var fb) && fb.ValueKind == JsonValueKind.String)
+            {
+                fontBold = fb.GetString();
+            }
             if (root.TryGetProperty("WindowTitle", out var w) && w.ValueKind == JsonValueKind.String)
             {
                 title = w.GetString();
@@ -147,6 +157,14 @@ internal static class Core
         PanelOpacity.Set(panelOpacity);
         Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= 0f ? " (the game's)" : "")} ({source}).");
         Themes.Select(theme, source);
+        try
+        {
+            FontSwap.Configure(fontRegular, fontBold);
+        }
+        catch (Exception e)
+        {
+            Log.Error("Font options: " + e);
+        }
         WindowTitle.Current = WindowTitle.Parse(title);
         MuteOnBlur.Enabled = mute;
         MapPan.Enabled = keepSelection;

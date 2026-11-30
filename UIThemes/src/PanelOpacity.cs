@@ -15,6 +15,7 @@ namespace DW2UIThemes;
 /// - EmpireSectionList.SetSectionOpacity (private): the sections of the menu at the top left (Diplomacy and the
 ///   others). UI Rework - Light raised a 0.25 there to 1; calls at 0 (hidden) are left alone.
 /// - The preview windows' opacity (above).
+/// - Panels that settle below full opacity, such as a leader's details shown on hover (target 0.85).
 /// - The alpha of the panel backgrounds (BackColorLightTransparent/Less/More, MainViewHeaderBackColor; game F0,
 ///   E0, F8, F0), applied after the theme's colors on every scheme change.
 /// - Big gradient backgrounds that fade out (the empire panel) get a solid layer underneath.
@@ -52,6 +53,8 @@ internal static class PanelOpacity
         {
             h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(FillPrefix)));
         }
+        h.Patch(AccessTools.PropertyGetter(typeof(DWControl), nameof(DWControl.Opacity)),
+            postfix: new HarmonyMethod(typeof(PanelOpacity), nameof(OpacityPostfix)));
         foreach (var m in AccessTools.GetDeclaredMethods(typeof(SelectionPanel)).Where(m => m.Name == "Render"))
         {
             h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(SelectionRenderPrefix)),
@@ -98,6 +101,26 @@ internal static class PanelOpacity
             return;
         }
         color = new Color(color.R, color.G, color.B, (byte)Math.Round(Lerp(color.A, 255f, Strength)));
+    }
+
+    /// <summary>
+    /// A panel shown as a preview settles below full opacity: the leader's details while a character in the list is
+    /// hovered sit at 0.85 (TargetOpacity 0.85) and go to 1 on a click (OpacityProbe, 2026-11-30). For a panel whose
+    /// target is between 0 and 1, the whole fade is scaled to end at the target moved toward solid, so a fade-in
+    /// stays smooth; a panel fading out (target 0) or headed for 1 is left alone.
+    /// </summary>
+    private static void OpacityPostfix(DWControl __instance, ref float __result)
+    {
+        if (Strength <= 0f || __result <= 0f || __result >= 1f || __instance is not DWPanel)
+        {
+            return;
+        }
+        float target = __instance.TargetOpacity;
+        if (target <= 0f || target >= 0.999f)
+        {
+            return;
+        }
+        __result = Math.Min(1f, __result * Lerp(target, 1f, Strength) / target);
     }
 
     private static void SelectionRenderPrefix() => selectionDepth++;

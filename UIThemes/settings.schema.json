@@ -11,6 +11,8 @@
     {"key": "KeepSelectionOnPan", "type": "bool", "label": "Keep selection when panning", "description": "Dragging the map with the left button no longer clears the selection; a click on empty space still does.", "default": true}
   ],
   "Developer": [
+    {"key": "FontRegular", "type": "string", "label": "Font file (prototype)", "description": "A .ttf file for the interface text: a full path, or a file name in the Windows Fonts folder (segoeui.ttf). Blank: the game's font. Needs a restart.", "default": ""},
+    {"key": "FontBold", "type": "string", "label": "Bold font file (prototype)", "description": "The .ttf for bold text (segoeuib.ttf). Blank: the regular file.", "default": ""},
     {"key": "DumpColors", "type": "bool", "label": "Dump colors on scheme change", "description": "Writes every interface color to data\\Logs\\DW2UIThemes\\scheme-n.json each time the game applies a color scheme.", "default": false, "hidden": true}
   ]
 }

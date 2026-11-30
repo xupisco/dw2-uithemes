@@ -1,0 +1,224 @@
+using System.Collections;
+using System.Reflection;
+using DistantWorlds.Types;
+using HarmonyLib;
+using Stride.Graphics;
+using Stride.Graphics.Font;
+
+namespace DW2UIThemes;
+
+/// <summary>
+/// Prototype (2026-11-30): the interface font from a TTF file. The game draws all its text with one family of
+/// pre-built bitmap fonts (DistantWorlds.Types.FontManager keeps a list of regular and one of bold sizes; the
+/// UserInterfaceHelper.Font* fields and each DWControl's FontNormal/Bold, FontLarge/Bold hold copies). We put a
+/// Stride dynamic font of the same size in place of each, rasterized from the chosen file.
+///
+/// Stride's dynamic fonts read "fonts/&lt;name&gt;[ Bold].ttf" from the game's content database, not from disk; a
+/// prefix on its private Stride.Graphics.Font.FontManager.LoadFontInMemory hands it the file's bytes for our names.
+///
+/// Options (hidden, developer): FontRegular and FontBold, a .ttf path or a file name in the Windows Fonts folder.
+/// Bold falls back to regular. Empty: the game's fonts. Applied when the game builds its fonts, so a change needs
+/// a restart. Also logs the game's fonts (size, type) once, as a probe.
+/// </summary>
+internal static class FontSwap
+{
+    private const string Prefix = "UIThemes-";
+    private const string RegularName = Prefix + "Regular";
+    private const string BoldName = Prefix + "Bold";
+
+    private static readonly Dictionary<string, string> files = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<SpriteFont, SpriteFont> swapped = new(ReferenceEqualityComparer.Instance);
+    private static FieldInfo facesField, libraryField;
+    private static MethodInfo newMemoryFace;
+    private static bool probed;
+
+    public static string Regular { get; private set; }
+    public static string Bold { get; private set; }
+    public static bool Enabled => Regular != null;
+
+    public static void Install(Harmony h)
+    {
+        var strideManager = AccessTools.TypeByName("Stride.Graphics.Font.FontManager")
+            ?? throw new TypeLoadException("Stride.Graphics.Font.FontManager");
+        facesField = AccessTools.Field(strideManager, "cachedFontFaces");
+        libraryField = AccessTools.Field(strideManager, "freetypeLibrary");
+        h.Patch(AccessTools.Method(strideManager, "LoadFontInMemory"),
+            prefix: new HarmonyMethod(typeof(FontSwap), nameof(LoadPrefix)));
+        h.Patch(AccessTools.Method(typeof(DistantWorlds.Types.FontManager), nameof(DistantWorlds.Types.FontManager.Initialize)),
+            postfix: new HarmonyMethod(typeof(FontSwap), nameof(InitializePostfix)));
+    }
+
+    /// <summary>From the options. Takes effect when the game builds its fonts.</summary>
+    public static void Configure(string regular, string bold)
+    {
+        Regular = Resolve(regular);
+        Bold = Resolve(bold) ?? Regular;
+        files.Clear();
+        if (Regular != null)
+        {
+            files[$"fonts/{RegularName}.ttf"] = Regular;
+            files[$"fonts/{BoldName}.ttf"] = Bold;
+            Log.Info($"Font: {Regular}, bold {Bold}.");
+        }
+        else if (!string.IsNullOrWhiteSpace(regular))
+        {
+            Log.Warn($"Font file \"{regular}\" not found; using the game's fonts.");
+        }
+        // Options can arrive after the game built its fonts (the game's loader): swap the lists already there.
+        if (Enabled && ListsField("_FontsNormal") is { Count: > 0 } normal && ListsField("_FontsBold") is { } boldList)
+        {
+            Swap(normal, boldList);
+        }
+    }
+
+    private static string Resolve(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+        value = Environment.ExpandEnvironmentVariables(value.Trim().Trim('"'));
+        if (File.Exists(value))
+        {
+            return Path.GetFullPath(value);
+        }
+        foreach (var dir in new[] { Path.Combine(Core.ModDir, "fonts"), Environment.GetFolderPath(Environment.SpecialFolder.Fonts),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts") })
+        {
+            string path = Path.Combine(dir, value);
+            if (File.Exists(path))
+            {
+                return path;
+            }
+        }
+        return null;
+    }
+
+    private static List<SpriteFont> ListsField(string name) =>
+        AccessTools.Field(typeof(DistantWorlds.Types.FontManager), name)?.GetValue(null) as List<SpriteFont>;
+
+    private static void InitializePostfix(List<SpriteFont> fontsNormal, List<SpriteFont> fontsBold)
+    {
+        try
+        {
+            Probe(fontsNormal, fontsBold);
+            if (Enabled)
+            {
+                Swap(fontsNormal, fontsBold);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Error("Font swap: " + e);
+        }
+    }
+
+    private static void Probe(List<SpriteFont> normal, List<SpriteFont> bold)
+    {
+        if (probed)
+        {
+            return;
+        }
+        probed = true;
+        Log.Info("Game fonts, regular: " + Describe(normal));
+        Log.Info("Game fonts, bold: " + Describe(bold));
+    }
+
+    private static string Describe(List<SpriteFont> fonts) => fonts == null ? "none"
+        : string.Join(", ", fonts.Select(f => f == null ? "null" : $"{f.Size:0.#} {f.FontType} (\"Ag\" {f.MeasureString("Ag").X:0.#}x{f.MeasureString("Ag").Y:0.#})"));
+
+    private static void Swap(List<SpriteFont> normal, List<SpriteFont> bold)
+    {
+        // Galaxy.Game is still null when the game builds its fonts; every loaded SpriteFont knows its FontSystem.
+        var factory = (Galaxy.Game as Stride.Engine.Game)?.Font
+            ?? normal?.Concat(bold ?? new List<SpriteFont>()).Where(f => f != null)
+                .Select(f => AccessTools.Property(typeof(SpriteFont), "FontSystem")?.GetValue(f) as IFontFactory)
+                .FirstOrDefault(s => s != null);
+        if (factory == null)
+        {
+            Log.Warn("Font swap: no font system found.");
+            return;
+        }
+        int n = SwapList(factory, normal, RegularName) + SwapList(factory, bold, BoldName);
+        n += SwapStatics();
+        Log.Info($"Font swap: {n} fonts replaced (sizes {string.Join(", ", normal.Select(f => f?.Size.ToString("0.#") ?? "null"))}).");
+    }
+
+    private static int SwapList(IFontFactory factory, List<SpriteFont> fonts, string name)
+    {
+        int n = 0;
+        for (int i = 0; fonts != null && i < fonts.Count; i++)
+        {
+            var original = fonts[i];
+            if (original == null || swapped.ContainsValue(original))
+            {
+                continue;
+            }
+            if (!swapped.TryGetValue(original, out var dynamic))
+            {
+                dynamic = factory.NewDynamic(original.Size, name, FontStyle.Regular, FontAntiAliasMode.Grayscale);
+                swapped[original] = dynamic;
+            }
+            fonts[i] = dynamic;
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>UserInterfaceHelper.Font* and any other static SpriteFont field of the game's UI classes.</summary>
+    public static int SwapStatics()
+    {
+        if (swapped.Count == 0)
+        {
+            return 0;
+        }
+        int n = 0;
+        foreach (var type in new[] { typeof(UserInterfaceHelper), typeof(DistantWorlds.UI.UserInterfaceController) })
+        {
+            foreach (var f in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                .Where(f => f.FieldType == typeof(SpriteFont)))
+            {
+                if (f.GetValue(null) is SpriteFont font && swapped.TryGetValue(font, out var dynamic))
+                {
+                    f.SetValue(null, dynamic);
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /// <summary>A copy made by a control before the swap.</summary>
+    public static SpriteFont Map(SpriteFont font) => font != null && swapped.TryGetValue(font, out var d) ? d : font;
+
+    /// <summary>Stride asks for "fonts/UIThemes-Regular.ttf": load the chosen file into its face cache.</summary>
+    private static bool LoadPrefix(object __instance, string fontPath)
+    {
+        if (fontPath == null || !files.TryGetValue(fontPath, out var file))
+        {
+            return true;
+        }
+        try
+        {
+            var faces = (IDictionary)facesField.GetValue(__instance);
+            if (faces.Contains(fontPath))
+            {
+                return false;
+            }
+            var library = libraryField.GetValue(__instance);
+            newMemoryFace ??= library.GetType().GetMethod("NewMemoryFace", new[] { typeof(byte[]), typeof(int) });
+            byte[] bytes = File.ReadAllBytes(file);
+            lock (library)
+            {
+                faces[fontPath] = newMemoryFace.Invoke(library, new object[] { bytes, 0 });
+            }
+            Log.Info($"Font file loaded for {fontPath}: {file} ({bytes.Length / 1024} KB).");
+            return false;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Font file {file}: {e}");
+            return true;
+        }
+    }
+}
