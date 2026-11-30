@@ -17,9 +17,9 @@ namespace DW2UIThemes;
 ///
 /// The open panel is the game's CartoucheRegionsHovered entry with the system's Id. With Refreshed Galaxy and
 /// Overlays (DW2R-Galaxy-View) the panel on screen is the mod's own, measured from its content and taller than the
-/// game's region (star type, resource tray): we also note where that mod draws it (a postfix on its private
-/// SystemBadgesFeature.DrawContent with hover = true) and count that rectangle too. If that mod is missing or
-/// changes, only the game's region is used.
+/// game's region (star type, resource tray): we note where that mod draws it (a postfix on its private
+/// SystemBadgesFeature.DrawContent with hover = true) and count only that rectangle, while it is still being drawn.
+/// If that mod is missing or changes, the game's region is used.
 ///
 /// DetermineHoveredSystem runs on a worker thread while the map draws, so the lists are read defensively.
 /// </summary>
@@ -33,6 +33,7 @@ internal static class HoverHold
     }
 
     private static volatile Open refreshedOpen;
+    private static bool followRefreshed;
     private static long frame;
     private static bool logged;
 
@@ -64,6 +65,7 @@ internal static class HoverHold
             return;
         }
         h.Patch(draw, postfix: new HarmonyMethod(typeof(HoverHold), nameof(RefreshedDrawPostfix)));
+        followRefreshed = true;
         Log.Info("Hold hovered system: following Refreshed Galaxy and Overlays' open panels.");
     }
 
@@ -121,6 +123,13 @@ internal static class HoverHold
         if (refreshedOpen is { } o && o.SystemId == system.SystemId && frame - o.Frame <= 10 && o.Rect.Contains(mouse))
         {
             return true;
+        }
+        // With Refreshed, its panel is the one on screen. The game keeps an open region for whatever system is
+        // hovered even when nothing is drawn there, and holding the system keeps that region alive, so counting it
+        // would hold an invisible panel and send the click to that system.
+        if (followRefreshed)
+        {
+            return false;
         }
         if (renderer.CartoucheRegionsHovered is not { } open)
         {
