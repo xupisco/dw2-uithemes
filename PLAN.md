@@ -128,7 +128,7 @@ Atualizado em 2026-11-25.
 - [x] Versão 0.7.2 (csproj, mod.json, changelog, README). (2026-11-30)
 - [x] Install da 0.7.2 (DLL 0.7.2.0). (2026-11-30)
 - [x] Push e release no GitHub (`DW2UIThemes-v0.7.2`). (2026-11-30)
-- [ ] 0.7.2 na Workshop pelo launcher.
+- [x] 0.7.2 publicada na Workshop pelo launcher (manifestos instalados iguais aos do repositório). (2026-11-30)
 
 ## Perguntas em aberto
 
