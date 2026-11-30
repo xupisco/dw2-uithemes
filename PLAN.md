@@ -107,7 +107,9 @@ Atualizado em 2026-11-25.
 - [x] Setting **Panel opacity** (0 a 1, mesma regra em todo lugar): preview, painéis com alvo abaixo de 1 (líder em hover), seções do menu, fundos (inclusive `HoverInfoBackColor`), degradê dos painéis grandes, faixas da janela do objeto selecionado. Mapeado com as sondas `opacity.flag`, `paneldraw.flag` e `drawall.flag`. Conferido no jogo. Pedido do usuário. (2026-11-30)
 - [x] Setting **Font**: Barlow, Fira Sans, Lato, Rajdhani, Titillium Web (Google Fonts, OFL, em `UIThemes\fonts` com os `OFL.txt`) ou arquivo próprio. Conferido no jogo com Segoe UI e Lato (escolha do usuário). Pedido do usuário. (2026-11-30)
 - [x] README, changelog e texto da Workshop (7540 caracteres; saiu o "NEW IN 0.6.1"). Versão 0.7.0 (csproj, mod.json, changelog). (2026-11-30)
+- [x] Push e release no GitHub (`DW2UIThemes-v0.7.0`, zip de 1853 KB com as fontes). (2026-11-30)
 - [ ] Install da 0.7.0 com o jogo fechado.
+- [ ] Publicar na Workshop pelo launcher e trazer de volta os manifestos, se mudarem.
 - [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
 
 ## Perguntas em aberto
