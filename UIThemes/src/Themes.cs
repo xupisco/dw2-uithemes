@@ -147,9 +147,23 @@ internal static class Themes
         Overrides.Use(current);
         Outlines.Use(current);
         LiveRefresh.Record(); // the game's own colors
+        bool changed = false;
         if (current != null)
         {
             Apply(current);
+            changed = true;
+        }
+        // On top of the theme (or the game's scheme): the panel backgrounds' alpha.
+        foreach (var name in PanelOpacity.BackgroundFields)
+        {
+            if (Fields.TryGetValue(name, out var field) && PanelOpacity.Background((Color)field.GetValue(null)) is { } solid)
+            {
+                Write(name, solid);
+                changed = true;
+            }
+        }
+        if (changed)
+        {
             LiveRefresh.Record();
         }
         LiveRefresh.Rebuild();

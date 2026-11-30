@@ -40,6 +40,9 @@ internal static class Core
 
     public static bool DumpColors { get; private set; }
 
+    /// <summary>Harmony runs higher priorities first and takes any int; other mods' "last" is 0.</summary>
+    private const int AfterLast = Priority.Last - 1000;
+
     public static void Init(string via)
     {
         if (initialized)
@@ -58,12 +61,13 @@ internal static class Core
         Log.Info($"Mod folder: {ModDir}");
         Themes.Folder = Path.Combine(ModDir, "themes");
 
-        // Last, so the theme goes on top of what other mods do after a scheme change: Settings Keeper adds
-        // schemes through its own SetColorScheme postfixes, and when those ran after ours, part of the theme
-        // was lost on a theme switch (seen 2026-11-25).
+        // Below Priority.Last, so the theme goes on top of what other mods do after a scheme change. Settings
+        // Keeper adds schemes through its own SetColorScheme postfixes; one of them (1.0.56, Royal) uses priority 0
+        // too and recolors buttons, borders and the overlay tint in every scheme. At equal priority the load order
+        // decides, and with it after us the theme lost buttons and borders (seen 2026-11-25 and 2026-11-30).
         Install("Color scheme", h => h.Patch(
             AccessTools.Method(typeof(ColorHelper), nameof(ColorHelper.SetColorScheme)),
-            postfix: new HarmonyMethod(typeof(Core), nameof(SetColorSchemePostfix)) { priority = Priority.Last }));
+            postfix: new HarmonyMethod(typeof(Core), nameof(SetColorSchemePostfix)) { priority = AfterLast }));
 
         Install("Tooltip backgrounds", h => h.Patch(
             AccessTools.Method(typeof(DistantWorlds.UI.DWControl), "DrawHoverTip"),
@@ -86,6 +90,8 @@ internal static class Core
         Install("Keep selection on pan", MapPan.Install);
         Install("System summary line", CalloutFix.Install);
         Install("Hold hovered system", HoverHold.Install);
+        Install("Main menu buttons", MenuButtons.Install);
+        Install("Panel opacity", PanelOpacity.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -100,6 +106,7 @@ internal static class Core
         string title = "Theme";
         bool mute = false;
         bool keepSelection = true;
+        float panelOpacity = PanelOpacity.GameValue;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -109,6 +116,18 @@ internal static class Core
                 theme = t.GetString();
             }
             DumpColors = root.TryGetProperty("DumpColors", out var d) && d.ValueKind == JsonValueKind.True;
+            if (root.TryGetProperty("PanelOpacity", out var o))
+            {
+                if (o.ValueKind == JsonValueKind.Number && o.TryGetSingle(out float of))
+                {
+                    panelOpacity = of;
+                }
+                else if (o.ValueKind == JsonValueKind.String && float.TryParse(o.GetString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float os))
+                {
+                    panelOpacity = os;
+                }
+            }
             if (root.TryGetProperty("WindowTitle", out var w) && w.ValueKind == JsonValueKind.String)
             {
                 title = w.GetString();
@@ -124,6 +143,9 @@ internal static class Core
         {
             Log.Warn($"Options from {source} could not be read, using defaults: {e.Message}");
         }
+        // Before the theme, whose re-apply also sets the backgrounds' alpha.
+        PanelOpacity.Set(panelOpacity);
+        Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= PanelOpacity.GameValue ? " (the game's)" : "")} ({source}).");
         Themes.Select(theme, source);
         WindowTitle.Current = WindowTitle.Parse(title);
         MuteOnBlur.Enabled = mute;

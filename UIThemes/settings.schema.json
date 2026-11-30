@@ -1,6 +1,7 @@
 {
   "Theme": [
-    {"key": "Theme", "type": "enum", "label": "UI theme", "description": "Colors for the game's interface, applied on top of the color scheme chosen in the game's options (Colorblind Assist keeps its own status colors). Off: the game's scheme as is. In game, Ctrl+Alt+Plus and Ctrl+Alt+Sinus switch themes for the session.", "options": ["Off", "Amethyst", "Basalt", "Graphite", "Obsidian", "Synthwave"], "default": "Basalt"}
+    {"key": "Theme", "type": "enum", "label": "UI theme", "description": "Colors for the game's interface, applied on top of the color scheme chosen in the game's options (Colorblind Assist keeps its own status colors). Off: the game's scheme as is. In game, Ctrl+Alt+Plus and Ctrl+Alt+Sinus switch themes for the session.", "options": ["Off", "Amethyst", "Basalt", "Graphite", "Obsidian", "Synthwave"], "default": "Basalt"},
+    {"key": "PanelOpacity", "type": "float", "label": "Panel opacity", "description": "How much of the map shows through the panels. 0.8: the game's look (preview windows such as an empire's details at 80%, backgrounds slightly see-through). 1: solid panels. Works with the UI theme Off too.", "min": 0.8, "max": 1, "default": 0.8}
   ],
   "Window": [
     {"key": "WindowTitle", "type": "enum", "label": "Title bar", "description": "The game window's title bar in windowed mode. Off: as Windows draws it (white for the game). Dark: the dark bar of dark-themed apps. Theme: the theme's header colors (Windows 11; Dark on Windows 10 and with the UI theme Off).", "options": ["Off", "Dark", "Theme"], "default": "Theme"},

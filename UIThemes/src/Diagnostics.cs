@@ -13,7 +13,8 @@ namespace DW2UIThemes;
 /// dump.flag writes the current colors, toggle.flag turns the test colors on/off,
 /// borders.flag records which controls draw borders and in what color (BorderSurvey),
 /// clicks.flag the map's selection calls (ClickProbe), callouts.flag the system summary's line (CalloutProbe),
-/// hover.flag how the map picks the hovered system (HoverProbe).
+/// hover.flag how the map picks the hovered system (HoverProbe), opacity.flag the see-through controls
+/// on screen (OpacityProbe), paneldraw.flag the see-through draws of the empire panel (PanelDrawProbe).
 /// With the DumpColors option, every scheme change is dumped to scheme-n.json.
 /// </summary>
 internal static class Diagnostics
@@ -87,6 +88,15 @@ internal static class Diagnostics
             HoverProbe.Start();
         }
         HoverProbe.Check();
+        if (TakeFlag("opacity.flag"))
+        {
+            OpacityProbe.Run();
+        }
+        if (TakeFlag("paneldraw.flag"))
+        {
+            PanelDrawProbe.Start();
+        }
+        PanelDrawProbe.Check();
     }
 
     public static void Dump(string reason, int? scheme = null)

@@ -1,5 +1,17 @@
 UI Themes - changelog
 
+Unreleased
+- New setting Panel opacity: from 0.8 (the game's look) to 1 (solid panels).
+  Covers the preview windows (such as an empire's details beside the
+  diplomacy list), the sections of the top-left menu and the panel
+  backgrounds.
+- Settings Keeper 1.0.56: the theme's buttons and borders win again over the
+  accent-tinted ones its extra color schemes now give every scheme, and the
+  main menu buttons keep the theme's colors.
+- Map: with Refreshed Galaxy and Overlays, a hovered system is held only while
+  its panel is actually drawn, so a click no longer goes to a panel that has
+  closed.
+
 0.6.1 (2026-11-29)
 - Map: the open panel of a hovered star system stays on that system while the
   mouse is inside it. The game kept checking the small name badges, so moving
