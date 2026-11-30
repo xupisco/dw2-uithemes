@@ -14,7 +14,8 @@ namespace DW2UIThemes;
 /// borders.flag records which controls draw borders and in what color (BorderSurvey),
 /// clicks.flag the map's selection calls (ClickProbe), callouts.flag the system summary's line (CalloutProbe),
 /// hover.flag how the map picks the hovered system (HoverProbe), opacity.flag the see-through controls
-/// on screen (OpacityProbe), paneldraw.flag the see-through draws of the empire panel (PanelDrawProbe).
+/// on screen (OpacityProbe), paneldraw.flag the see-through draws of the empire panel and
+/// the selected-object window, drawall.flag the big see-through draws anywhere (PanelDrawProbe).
 /// With the DumpColors option, every scheme change is dumped to scheme-n.json.
 /// </summary>
 internal static class Diagnostics
@@ -94,7 +95,23 @@ internal static class Diagnostics
         }
         if (TakeFlag("paneldraw.flag"))
         {
-            PanelDrawProbe.Start();
+            PanelDrawProbe.Start(all: false);
+        }
+        string drawAll = Path.Combine(Core.OutDir, "drawall.flag");
+        if (File.Exists(drawAll))
+        {
+            try
+            {
+                PanelDrawProbe.SetSize(File.ReadAllText(drawAll));
+            }
+            catch (IOException)
+            {
+                // Read as empty: the default size.
+            }
+            if (TakeFlag("drawall.flag"))
+            {
+                PanelDrawProbe.Start(all: true);
+            }
         }
         PanelDrawProbe.Check();
     }

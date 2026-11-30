@@ -28,10 +28,29 @@ internal static class PanelDrawProbe
     private static readonly HashSet<string> seen = new();
     private static Harmony harmony;
     private static bool active;
+    private static bool everywhere;
     [ThreadStatic] private static int inside;
+
+    /// <summary>
+    /// drawall.flag: anywhere on screen, draws at least this big (the map's hover box over a base, same day).
+    /// The flag file may hold "minWidth minHeight" to change the size without a rebuild.
+    /// </summary>
+    private static float allMinWidth = 150f;
+    private static float allMinHeight = 20f;
+
+    public static void SetSize(string text)
+    {
+        var parts = (text ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2 && float.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float w)
+            && float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h))
+        {
+            allMinWidth = w;
+            allMinHeight = h;
+        }
+    }
     [ThreadStatic] private static string panel;
 
-    public static void Start()
+    public static void Start(bool all)
     {
         if (active)
         {
@@ -40,11 +59,12 @@ internal static class PanelDrawProbe
         try
         {
             harmony ??= new Harmony("dw2uithemes.paneldraw-probe");
+            everywhere = all;
             int n = 0;
             // EmpireRelationPanel has no Render of its own: patch the ones each target declares or inherits, and
             // check the instance.
             var patched = new HashSet<MethodBase>();
-            foreach (var target in Targets)
+            foreach (var target in all ? Array.Empty<Type>() : Targets.ToArray())
             {
                 for (var t = target; t != null && t != typeof(object); t = t.BaseType)
                 {
@@ -67,7 +87,7 @@ internal static class PanelDrawProbe
             seen.Clear();
             active = true;
             running.Restart();
-            Log.Info($"Panel draw probe: recording for {Seconds} s ({n} methods).");
+            Log.Info($"Panel draw probe: recording for {Seconds} s ({n} methods){(all ? $", anywhere, at least {allMinWidth}x{allMinHeight}" : "")}.");
         }
         catch (Exception e)
         {
@@ -114,7 +134,7 @@ internal static class PanelDrawProbe
 
     private static void DrawPrefix(MethodBase __originalMethod, object[] __args)
     {
-        if (!active || inside <= 0)
+        if (!active || (!everywhere && inside <= 0))
         {
             return;
         }
@@ -123,6 +143,7 @@ internal static class PanelDrawProbe
             float alpha = 1f;
             string color = "?", where = "?";
             Texture texture = null;
+            Vector2? size = null, scale = null;
             var ps = __originalMethod.GetParameters();
             for (int i = 0; i < ps.Length && i < __args.Length; i++)
             {
@@ -141,25 +162,36 @@ internal static class PanelDrawProbe
                         break;
                     case RectangleF r when ps[i].Name == "destinationRectangle":
                         where = $"{r.X:0},{r.Y:0} {r.Width:0}x{r.Height:0}";
-                        if (r.Width < MinWidth || r.Height < MinHeight)
-                        {
-                            return;
-                        }
+                        size = new Vector2(r.Width, r.Height);
                         break;
                     case Vector2 v when ps[i].Name == "position":
                         where = $"at {v.X:0},{v.Y:0}";
                         break;
+                    case Vector2 s when ps[i].Name == "scale":
+                        scale = s;
+                        break;
+                    case float f when ps[i].Name == "scale":
+                        scale = new Vector2(f, f);
+                        break;
                 }
             }
-            if (alpha >= 0.999f)
+            if (size == null && texture != null)
+            {
+                var s = scale ?? Vector2.One;
+                size = new Vector2(texture.Width * s.X, texture.Height * s.Y);
+                where += $" ~{size.Value.X:0}x{size.Value.Y:0}";
+            }
+            float minW = everywhere ? allMinWidth : MinWidth, minH = everywhere ? allMinHeight : MinHeight;
+            if (alpha >= 0.999f || (size is { } z && (z.X < minW || z.Y < minH)) || (everywhere && size == null))
             {
                 return;
             }
             string tex = texture == null ? "no texture" : $"{texture.Name ?? "texture"} {texture.Width}x{texture.Height}";
             string caller = Caller();
-            if (seen.Add($"{panel}|{tex}|{color}|{caller}"))
+            string label = everywhere ? "screen" : panel;
+            if (seen.Add($"{label}|{tex}|{color}|{caller}"))
             {
-                Log.Info($"Panel draw probe: [{panel}] {tex}, color {color}, {where} | from {caller}");
+                Log.Info($"Panel draw probe: [{label}] {tex}, color {color}, {where} | from {caller}");
             }
         }
         catch (Exception e)

@@ -106,7 +106,7 @@ internal static class Core
         string title = "Theme";
         bool mute = false;
         bool keepSelection = true;
-        float panelOpacity = PanelOpacity.GameValue;
+        float panelOpacity = 0f;
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
@@ -145,7 +145,7 @@ internal static class Core
         }
         // Before the theme, whose re-apply also sets the backgrounds' alpha.
         PanelOpacity.Set(panelOpacity);
-        Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= PanelOpacity.GameValue ? " (the game's)" : "")} ({source}).");
+        Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= 0f ? " (the game's)" : "")} ({source}).");
         Themes.Select(theme, source);
         WindowTitle.Current = WindowTitle.Parse(title);
         MuteOnBlur.Enabled = mute;

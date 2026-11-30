@@ -7,12 +7,14 @@ using Stride.Graphics;
 namespace DW2UIThemes;
 
 /// <summary>
-/// "Panel opacity": how much of the map shows through the panels. 0.8 is the game's look, 1 is solid.
-/// Three things make the panels see-through, and each moves from the game's value at 0.8 to solid at 1:
+/// "Panel opacity", 0 to 1: how far the panels go from the game's look (0) to solid (1). The same rule everywhere:
+/// each see-through value becomes game + (solid - game) × setting, so at 0.99 a spot the game left fully
+/// transparent is 99% opaque. What it moves:
 /// - UserInterfaceController.PreviewWindowOpacity (game 0.8) and PreviewWindowHoverOpacity (0.9): the preview
 ///   windows that open beside a list, such as an empire's details from the diplomacy list.
 /// - EmpireSectionList.SetSectionOpacity (private): the sections of the menu at the top left (Diplomacy and the
 ///   others). UI Rework - Light raised a 0.25 there to 1; calls at 0 (hidden) are left alone.
+/// - The preview windows' opacity (above).
 /// - The alpha of the panel backgrounds (BackColorLightTransparent/Less/More, MainViewHeaderBackColor; game F0,
 ///   E0, F8, F0), applied after the theme's colors on every scheme change.
 /// - Big gradient backgrounds that fade out (the empire panel) get a solid layer underneath.
@@ -20,7 +22,6 @@ namespace DW2UIThemes;
 /// </summary>
 internal static class PanelOpacity
 {
-    public const float GameValue = 0.8f;
     private const float MinPanelSide = 200f;
     private const byte MaxDarkChannel = 0x30;
 
@@ -30,12 +31,14 @@ internal static class PanelOpacity
     private const float GamePreviewHover = 0.9f;
 
     public static readonly string[] BackgroundFields =
-        { "BackColorLightTransparent", "BackColorLightTransparentLess", "BackColorLightTransparentMore", "MainViewHeaderBackColor" };
+        { "BackColorLightTransparent", "BackColorLightTransparentLess", "BackColorLightTransparentMore", "MainViewHeaderBackColor",
+          // The info box beside a hovered list item or map object (the HoverInfo control).
+          "HoverInfoBackColor" };
 
-    /// <summary>0 at the game's look, 1 solid.</summary>
-    private static float Strength => (Value - GameValue) / (1f - GameValue);
+    /// <summary>0 the game's look, 1 solid.</summary>
+    public static float Value { get; private set; }
 
-    public static float Value { get; private set; } = GameValue;
+    private static float Strength => Value;
 
     public static void Install(Harmony h)
     {
@@ -108,7 +111,7 @@ internal static class PanelOpacity
     /// <summary>From the options; the colors follow on the scheme re-apply that comes with the options.</summary>
     public static void Set(float value)
     {
-        Value = Math.Clamp(float.IsFinite(value) ? value : GameValue, GameValue, 1f);
+        Value = Math.Clamp(float.IsFinite(value) ? value : 0f, 0f, 1f);
         try
         {
             UserInterfaceController.PreviewWindowOpacity = Lerp(GamePreview, 1f, Strength);
@@ -132,9 +135,9 @@ internal static class PanelOpacity
 
     private static void SectionPrefix(ref float opacity)
     {
-        if (opacity > 0f && opacity < Value && Strength > 0f)
+        if (opacity > 0f && opacity < 1f && Strength > 0f)
         {
-            opacity = Value;
+            opacity = Lerp(opacity, 1f, Strength);
         }
     }
 

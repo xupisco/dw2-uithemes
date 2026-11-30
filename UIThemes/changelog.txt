@@ -1,10 +1,12 @@
 UI Themes - changelog
 
 Unreleased
-- New setting Panel opacity: from 0.8 (the game's look) to 1 (solid panels).
-  Covers the preview windows (such as an empire's details beside the
-  diplomacy list), the sections of the top-left menu and the panel
-  backgrounds.
+- New setting Panel opacity: from 0 (the game's look) to 1 (solid panels),
+  the same way everywhere. Covers the empire details beside the diplomacy
+  list and other panels that fade out toward the bottom, the preview
+  windows, the sections of the top-left menu, the panel backgrounds, the
+  info box beside a hovered list item and the dark bands behind the rows of
+  the selected-object window.
 - Settings Keeper 1.0.56: the theme's buttons and borders win again over the
   accent-tinted ones its extra color schemes now give every scheme, and the
   main menu buttons keep the theme's colors.
