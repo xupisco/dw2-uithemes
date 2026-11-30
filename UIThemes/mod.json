@@ -8,6 +8,6 @@
   "descriptionFile": "description.bbcode",
   "shortDescription": "Color themes for the game\u0027s interface: panels, buttons, tabs, lists and tooltips. Five themes included, plus an editor to make your own. Also: solid panels, a choice of fonts, and panning the map without losing your selection.",
   "previewImage": "preview.jpg",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "bundles": []
 }

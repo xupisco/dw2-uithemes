@@ -126,13 +126,30 @@ internal static class PanelOpacity
         __result = Math.Min(1f, __result * Lerp(target, 1f, Strength) / target);
     }
 
-    private static void SelectionRenderPrefix() => selectionDepth++;
-
-    private static Exception SelectionRenderFinalizer(Exception __exception)
+    /// <summary>
+    /// Only the selected-object window and the message log. Other CollapsiblePanelLists, such as the sections of
+    /// the Game Settings window, draw their labels first and then a dark see-through panel (#08080880) over the
+    /// whole section, so a solid fill there hid the labels (0.7.1, 2026-11-30).
+    /// </summary>
+    private static void SelectionRenderPrefix(DWControl __instance, out bool __state)
     {
-        selectionDepth--;
+        __state = __instance is SelectionPanel || (__instance is CollapsiblePanelList && __instance.Name == MessageLogName);
+        if (__state)
+        {
+            selectionDepth++;
+        }
+    }
+
+    private static Exception SelectionRenderFinalizer(Exception __exception, bool __state)
+    {
+        if (__state)
+        {
+            selectionDepth--;
+        }
         return __exception;
     }
+
+    private const string MessageLogName = "MessageLog";
 
     /// <summary>From the options; the colors follow on the scheme re-apply that comes with the options.</summary>
     public static void Set(float value)

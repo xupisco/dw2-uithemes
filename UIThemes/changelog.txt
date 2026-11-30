@@ -1,5 +1,10 @@
 UI Themes - changelog
 
+0.7.2 (2026-11-30)
+- Panel opacity no longer hides the labels of the Game Settings window
+  (Scroll Speed, Zoom Speed and the others); only the message log list and
+  the selected object window get their dark rows made solid.
+
 0.7.1 (2026-11-30)
 - Panel opacity also covers the rows of the message log list (All Messages),
   which alternated dark see-through bands over the map.

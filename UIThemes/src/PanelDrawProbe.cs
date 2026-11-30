@@ -85,8 +85,15 @@ internal static class PanelDrawProbe
             foreach (var m in AccessTools.GetDeclaredMethods(typeof(SpriteBatch)).Where(m => m.Name == "Draw")
                 .Concat(AccessTools.GetDeclaredMethods(typeof(DistantWorlds.Types.DrawingHelper)).Where(m => m.Name.StartsWith("Fill"))))
             {
-                harmony.Patch(m, prefix: new HarmonyMethod(typeof(PanelDrawProbe), nameof(DrawPrefix)));
-                n++;
+                try
+                {
+                    harmony.Patch(m, prefix: new HarmonyMethod(typeof(PanelDrawProbe), nameof(DrawPrefix)));
+                    n++;
+                }
+                catch (Exception e)
+                {
+                    Log.Info($"Panel draw probe: skipped {m.DeclaringType?.Name}.{m.Name}({string.Join(", ", m.GetParameters().Select(p => p.ParameterType.Name))}): {e.Message}");
+                }
             }
             seen.Clear();
             active = true;

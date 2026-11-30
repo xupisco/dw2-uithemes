@@ -121,6 +121,15 @@ Atualizado em 2026-11-25.
 - [x] 0.7.1 publicada na Workshop pelo launcher (manifestos instalados iguais aos do repositório). (2026-11-30)
 - [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
 
+### 0.7.2 (2026-11-30)
+
+- [x] Rótulos dos Game Settings escondidos com Panel opacity: o reforço das faixas escuras valia para toda `CollapsiblePanelList`; agora só para a lista de mensagens e a janela do objeto selecionado. **confirmado** no jogo. (2026-11-30)
+- [x] Sonda `drawall.flag` pula o método que não consegue interceptar (`DrawingHelper.Fill(CommandList, Texture, TColor)`, genérico) em vez de não iniciar. (2026-11-30)
+- [x] Versão 0.7.2 (csproj, mod.json, changelog, README). (2026-11-30)
+- [x] Install da 0.7.2 (DLL 0.7.2.0). (2026-11-30)
+- [x] Push e release no GitHub (`DW2UIThemes-v0.7.2`). (2026-11-30)
+- [ ] 0.7.2 na Workshop pelo launcher.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
