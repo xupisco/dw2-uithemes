@@ -116,6 +116,8 @@ Atualizado em 2026-11-25.
 - [x] Linhas da lista de mensagens (All Messages) seguem a Panel opacity (`CollapsiblePanelList`). Conferido no jogo. Achado do usuário. (2026-11-30)
 - [x] Sonda de desenho intercepta também os `DrawingHelper.Fill*` (ver FINDINGS, inlining). (2026-11-30)
 - [x] Changelog, README e texto da Workshop ("NEW IN 0.7"). Versão 0.7.1 (csproj, mod.json, changelog). (2026-11-30)
+- [x] Push e release no GitHub (`DW2UIThemes-v0.7.1`). (2026-11-30)
+- [ ] Install da 0.7.1 com o jogo fechado.
 - [ ] Publicar na Workshop pelo launcher e trazer de volta os manifestos, se mudarem.
 - [ ] Opcional: ver com cada fonte se algum texto estoura colunas estreitas.
 
