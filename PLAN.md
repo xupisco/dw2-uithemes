@@ -130,6 +130,11 @@ Atualizado em 2026-11-25.
 - [x] Push e release no GitHub (`DW2UIThemes-v0.7.2`). (2026-11-30)
 - [x] 0.7.2 publicada na Workshop pelo launcher (manifestos instalados iguais aos do repositório). (2026-11-30)
 
+### 0.7.3 (2026-11-30)
+
+- [x] Só para sair assinada (assinatura do launcher, chave `a1431ffd…`); nada mudou no mod. Versão, install (DLL 0.7.3.0), push e **publicada na Workshop**; o launcher não mudou o conteúdo dos manifestos. (2026-11-30)
+- [x] Sem release no GitHub: o diálogo de publicar não ofereceu a opção. Decisão (Leandro): publicar só na Workshop. O `releaseRepo` saiu do `dw2modlauncher.json` (vai na próxima versão; a 0.7.3 instalada e publicada ainda o tem, e as releases do GitHub param na 0.7.2, mais velha que a da Workshop). (2026-11-30)
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)

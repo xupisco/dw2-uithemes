@@ -66,8 +66,10 @@ public class Mod { public Mod(DistantWorlds2.DWGame game) { } }
   GitHub) grava `dw2modlauncher.sig.json` na pasta do mod (uid, author, versão, SHA-256 de cada arquivo, menos
   `changelog.txt`), e a release do GitHub ganha `signedBy` no manifesto. O mod só precisa do `uid` no
   `dw2modlauncher.json`. Publicar com a assinatura desligada e um `.sig.json` velho na pasta é recusado, por isso
-  os `install.ps1` apagam o arquivo depois de copiar. O launcher faz a release do GitHub sozinho (via `gh`, tag
-  `<pasta>-v<versão>`, o mesmo nome da nossa); o `tools\build-release.ps1` não assina. Fonte: README e
+  os `install.ps1` apagam o arquivo depois de copiar. Segundo a documentação, o launcher faz a release do GitHub
+  sozinho (via `gh`, tag `<pasta>-v<versão>`); na prática, o diálogo de publicar da 0.7.3 não mostrou essa opção e
+  só enviou para a Steam. Decisão (Leandro, 2026-11-30): publicar só na Workshop; o `releaseRepo` saiu do
+  `dw2modlauncher.json` e as releases do GitHub pararam na 0.7.2. Fonte: README e
   `docs/plans/mod-signing.md` do repositório do launcher; cache local em `%LOCALAPPDATA%\DW2ModLauncher\SignatureChecks.json`.
 - Referência de mod bem feito: Refreshed Shipset Colors (`3833408745`, repositório `salemonz/DW2-Refreshed`).
 
