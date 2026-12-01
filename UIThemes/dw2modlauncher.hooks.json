@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "claims": [
+    {
+      "target": "Stride.Graphics.SpriteBatch:DrawSprite(Stride.Graphics.Texture,Stride.Core.Mathematics.RectangleF&,System.Boolean,System.Nullable`1[[Stride.Core.Mathematics.RectangleF, Stride.Core.Mathematics, Version=4.2.0.28, Culture=neutral, PublicKeyToken=null]]&,Stride.Core.Mathematics.Color4,Stride.Core.Mathematics.Color4,System.Single,Stride.Core.Mathematics.Vector2&,Stride.Graphics.SpriteEffects,Stride.Graphics.ImageOrientation,System.Single,Stride.Graphics.SwizzleMode,System.Boolean)",
+      "partner": "Refreshed Ground Units v2",
+      "self": {
+        "hash": "63b4643fc3e0",
+        "facts": [
+          "prefix | changes-args | prio 400 | before [] | after [] | (Stride.Graphics.Texture texture, ref Stride.Core.Mathematics.Color4 color) -> System.Void"
+        ]
+      },
+      "other": {
+        "hash": "c281d29cc7ee",
+        "facts": [
+          "prefix | changes-args | prio 400 | before [] | after [] | (Stride.Graphics.Texture texture, ref Stride.Core.Mathematics.Color4 color) -> System.Void",
+          "prefix | changes-args | prio 400 | before [] | after [] | (ref Stride.Graphics.SpriteEffects effects) -> System.Void"
+        ]
+      },
+      "reviewed": "2026-12-01"
+    }
+  ]
+}
