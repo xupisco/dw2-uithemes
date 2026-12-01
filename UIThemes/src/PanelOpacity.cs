@@ -55,6 +55,8 @@ internal static class PanelOpacity
         }
         h.Patch(AccessTools.Method(typeof(DWControl), nameof(DWControl.SetTargetOpacity)),
             prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(TargetPrefix)));
+        h.Patch(AccessTools.Method(typeof(DWControl), nameof(DWControl.OnUpdate)),
+            prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(UpdatePrefix)));
         // The selected object window, and the message log list (its rows alternate dark see-through bands).
         foreach (var m in new[] { typeof(SelectionPanel), typeof(CollapsiblePanelList) }
             .SelectMany(AccessTools.GetDeclaredMethods).Where(m => m.Name == "Render"))
@@ -113,21 +115,48 @@ internal static class PanelOpacity
     /// getter returned instead; the game reads that getter to step the fade toward the target, saw the panel above
     /// it, stepped down, and the panel pulsed fast while hovered: Leandro's video, 2026-11-30.) A panel fading out
     /// (target 0) or headed for 1 is left alone.
+    /// Two ways in: SetTargetOpacity (section headers, the design warning), and the TargetOpacity field written
+    /// directly (the leader's details: 0.7.4 caught only the first, and that panel stayed at 0.85 on hover), read
+    /// back on each update before the game steps its fade.
     /// </summary>
     private static void TargetPrefix(DWControl __instance, ref float targetOpacity)
     {
-        if (Strength <= 0f || targetOpacity <= 0f || targetOpacity >= 0.999f || __instance is not DWPanel)
+        if (Raise(__instance, targetOpacity) is float raised)
         {
-            return;
+            targetOpacity = raised;
         }
-        float raised = Lerp(targetOpacity, 1f, Strength);
-        if (targetLogged.Add(__instance.GetType().Name + "/" + __instance.Name) && targetLogged.Count < 50)
-        {
-            Log.Info($"Panel opacity: {__instance.GetType().Name} '{__instance.Name}' target {targetOpacity:0.##} -> {raised:0.##}");
-        }
-        targetOpacity = raised;
     }
 
+    private static void UpdatePrefix(DWControl __instance)
+    {
+        if (Raise(__instance, __instance.TargetOpacity) is float raised)
+        {
+            __instance.TargetOpacity = raised;
+        }
+    }
+
+    /// <summary>The target moved toward solid, or null to leave it (not a panel, 0, ~1, or already ours).</summary>
+    private static float? Raise(DWControl control, float target)
+    {
+        if (Strength <= 0f || target <= 0f || target >= 0.999f || control is not DWPanel)
+        {
+            return null;
+        }
+        // A target we set ourselves is not raised again (0.85 -> 0.9985 -> 0.99999...).
+        if (raisedTo.TryGetValue(control, out var ours) && ours.Value == target)
+        {
+            return null;
+        }
+        float raised = Lerp(target, 1f, Strength);
+        raisedTo.AddOrUpdate(control, new System.Runtime.CompilerServices.StrongBox<float>(raised));
+        if (targetLogged.Add(control.GetType().Name + "/" + control.Name) && targetLogged.Count < 50)
+        {
+            Log.Info($"Panel opacity: {control.GetType().Name} '{control.Name}' target {target:0.##} -> {raised:0.##}");
+        }
+        return raised;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DWControl, System.Runtime.CompilerServices.StrongBox<float>> raisedTo = new();
     private static readonly HashSet<string> targetLogged = new();   // each panel once
 
     /// <summary>
