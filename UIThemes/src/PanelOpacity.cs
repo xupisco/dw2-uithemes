@@ -121,15 +121,14 @@ internal static class PanelOpacity
             return;
         }
         float raised = Lerp(targetOpacity, 1f, Strength);
-        if (!targetLogged)
+        if (targetLogged.Add(__instance.GetType().Name + "/" + __instance.Name) && targetLogged.Count < 50)
         {
-            targetLogged = true;
             Log.Info($"Panel opacity: {__instance.GetType().Name} '{__instance.Name}' target {targetOpacity:0.##} -> {raised:0.##}");
         }
         targetOpacity = raised;
     }
 
-    private static bool targetLogged;
+    private static readonly HashSet<string> targetLogged = new();   // each panel once
 
     /// <summary>
     /// Only the selected-object window and the message log. Other CollapsiblePanelLists, such as the sections of
