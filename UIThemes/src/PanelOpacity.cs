@@ -15,7 +15,7 @@ namespace DW2UIThemes;
 /// - EmpireSectionList.SetSectionOpacity (private): the sections of the menu at the top left (Diplomacy and the
 ///   others). UI Rework - Light raised a 0.25 there to 1; calls at 0 (hidden) are left alone.
 /// - The preview windows' opacity (above).
-/// - Panels that settle below full opacity, such as a leader's details shown on hover (target 0.85).
+/// - Panels that settle below full opacity, such as a leader's details shown on hover (their target 0.85, raised).
 /// - The alpha of the panel backgrounds (BackColorLightTransparent/Less/More, MainViewHeaderBackColor; game F0,
 ///   E0, F8, F0), applied after the theme's colors on every scheme change.
 /// - Big gradient backgrounds that fade out (the empire panel) get a solid layer underneath.
@@ -53,8 +53,8 @@ internal static class PanelOpacity
         {
             h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(FillPrefix)));
         }
-        h.Patch(AccessTools.PropertyGetter(typeof(DWControl), nameof(DWControl.Opacity)),
-            postfix: new HarmonyMethod(typeof(PanelOpacity), nameof(OpacityPostfix)));
+        h.Patch(AccessTools.Method(typeof(DWControl), nameof(DWControl.SetTargetOpacity)),
+            prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(TargetPrefix)));
         // The selected object window, and the message log list (its rows alternate dark see-through bands).
         foreach (var m in new[] { typeof(SelectionPanel), typeof(CollapsiblePanelList) }
             .SelectMany(AccessTools.GetDeclaredMethods).Where(m => m.Name == "Render"))
@@ -108,23 +108,28 @@ internal static class PanelOpacity
 
     /// <summary>
     /// A panel shown as a preview settles below full opacity: the leader's details while a character in the list is
-    /// hovered sit at 0.85 (TargetOpacity 0.85) and go to 1 on a click (OpacityProbe, 2026-11-30). For a panel whose
-    /// target is between 0 and 1, the whole fade is scaled to end at the target moved toward solid, so a fade-in
-    /// stays smooth; a panel fading out (target 0) or headed for 1 is left alone.
+    /// hovered sit at 0.85 (TargetOpacity 0.85) and go to 1 on a click (OpacityProbe, 2026-11-30). Its target is
+    /// moved toward solid when it is set, and the game's own fade gets there. (0.7.0-0.7.3 raised what the Opacity
+    /// getter returned instead; the game reads that getter to step the fade toward the target, saw the panel above
+    /// it, stepped down, and the panel pulsed fast while hovered: Leandro's video, 2026-11-30.) A panel fading out
+    /// (target 0) or headed for 1 is left alone.
     /// </summary>
-    private static void OpacityPostfix(DWControl __instance, ref float __result)
+    private static void TargetPrefix(DWControl __instance, ref float targetOpacity)
     {
-        if (Strength <= 0f || __result <= 0f || __result >= 1f || __instance is not DWPanel)
+        if (Strength <= 0f || targetOpacity <= 0f || targetOpacity >= 0.999f || __instance is not DWPanel)
         {
             return;
         }
-        float target = __instance.TargetOpacity;
-        if (target <= 0f || target >= 0.999f)
+        float raised = Lerp(targetOpacity, 1f, Strength);
+        if (!targetLogged)
         {
-            return;
+            targetLogged = true;
+            Log.Info($"Panel opacity: {__instance.GetType().Name} '{__instance.Name}' target {targetOpacity:0.##} -> {raised:0.##}");
         }
-        __result = Math.Min(1f, __result * Lerp(target, 1f, Strength) / target);
+        targetOpacity = raised;
     }
+
+    private static bool targetLogged;
 
     /// <summary>
     /// Only the selected-object window and the message log. Other CollapsiblePanelLists, such as the sections of
