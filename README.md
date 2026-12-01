@@ -112,11 +112,8 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 - **Reference:** `reference\scheme-<n>-<name>.json` are the game's 7 schemes, recorded in game.
 - **Workshop image:** `.\tools\build-thumbnail.ps1` renders `tools\thumbnail.html` with headless Edge and writes `UIThemes\preview.jpg` (2560×1440). The theme colors are copied into the HTML: when a theme changes, update the `THEMES` list there.
 - **Workshop screenshots:** save the in-game captures as `ss_<theme>.png` in the root (same scene in all of them) and run `.\tools\build-screenshots.ps1`. It writes a JPG of each capture to `workshop\`, plus `compare.jpg` with the left panel of each theme side by side (area set with `-Crop x,y,width,height`). The `workshop\` folder is not in the package.
-- **GitHub release:** `.\tools\build-release.ps1` builds and writes to `release\` the files the launcher reads (same layout as the Refreshed mods): `DW2UIThemes-v<version>.zip` (with the `DW2UIThemes/` folder inside), `.zip.sha256`, `.manifest.json` and `.preview.jpg`. Then:
-  ```powershell
-  gh release create DW2UIThemes-v<version> release\DW2UIThemes-v<version>.* --target master --title "UI Themes <version>" --notes-file <notes>
-  ```
-  First bump the version in `UIThemes.csproj` and `mod.json` and write the `changelog.txt` entry. Once `mod.json` has a `workshopId`, the manifest includes it.
+- **Publishing (Steam and GitHub, signed):** from the DW2 Mod Launcher's Publish dialog, on the installed folder (`<game>\mods\DW2UIThemes`). It uploads to the Workshop and, with `releaseRepo` in `dw2modlauncher.json`, makes the GitHub release through `gh` (tag `DW2UIThemes-v<version>`, the same names as before). With **Sign my mods when I publish** on (Settings, Signing your mods), each upload carries `dw2modlauncher.sig.json` and the release manifest carries `signedBy`. `install.ps1` deletes the installed folder's old signature after copying new files (it no longer matches, and the launcher refuses to publish an altered one). First bump the version in `UIThemes.csproj` and `mod.json` and write the `changelog.txt` entry.
+- **GitHub release by hand (unsigned):** `.\tools\build-release.ps1` writes the same release files to `release\` (`DW2UIThemes-v<version>.zip` with the `DW2UIThemes/` folder inside, `.zip.sha256`, `.manifest.json`, `.preview.jpg`), then `gh release create DW2UIThemes-v<version> release\DW2UIThemes-v<version>.* --target master --title "UI Themes <version>" --notes-file <notes>`. It does not sign: once releases are signed, an unsigned one makes players who trusted the key answer the trust question again.
 
 ## Code (`UIThemes\src\`)
 

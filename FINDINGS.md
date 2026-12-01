@@ -61,6 +61,14 @@ public class Mod { public Mod(DistantWorlds2.DWGame game) { } }
 - **Release no GitHub (formato do Refreshed):** tag `<id>-v<versão>` com `<tag>.zip` (pasta do mod dentro), `<tag>.zip.sha256`, `<tag>.manifest.json` (`schema`, `id`, `uid`, `name`, `kinds`, `version`, `tag`, `author`, `shortDescription`, `workshopId`, `minLauncherVersion`, `tags`, `dependencies`, `zip`, `size`, `sha256`, `publishedUtc`) e `<tag>.preview.jpg`. O `mod.json` deles tem `descriptionFile`, `shortDescription`, `previewImage` e `workshopId`. **confirmado** (`DW2R-Galaxy-View-v1.0.5`)
 - **Publicar na Workshop pelo launcher:** ele usa o Steamworks.NET e precisa da `steam_api64.dll` de um SDK recente (com `SteamInternal_SteamAPI_Init`) na pasta do launcher. A 1.0.52 baixada em `D:\apps\` veio sem ela (`DllNotFoundException`). A do DW2 é antiga demais (SDK com `SteamUGC_v016`). Em 2026-11-25 copiamos a do Factorio (v10.87, `SteamUGC_v021`, assinada pela Valve). Para desfazer, é só apagar o arquivo. **confirmado**: a publicação funcionou sem reabrir o launcher (ele tenta carregar a DLL de novo a cada publicação).
 - **Depois de publicar, o launcher grava na pasta instalada do mod:** `workshopId` (e `bundles: []`) no `mod.json`, e o `author` das configurações dele no `dw2modlauncher.json`. Esses arquivos precisam voltar para o repositório, senão o próximo `install.ps1` apaga o id. **confirmado**
+- **Assinatura (launcher de 2026-11-30):** opcional e do launcher, não do mod. Settings → Signing your mods → Create
+  key (ES256, chave na máquina, ligada à conta Steam) e "Sign my mods when I publish". Cada publicação (Steam e
+  GitHub) grava `dw2modlauncher.sig.json` na pasta do mod (uid, author, versão, SHA-256 de cada arquivo, menos
+  `changelog.txt`), e a release do GitHub ganha `signedBy` no manifesto. O mod só precisa do `uid` no
+  `dw2modlauncher.json`. Publicar com a assinatura desligada e um `.sig.json` velho na pasta é recusado, por isso
+  os `install.ps1` apagam o arquivo depois de copiar. O launcher faz a release do GitHub sozinho (via `gh`, tag
+  `<pasta>-v<versão>`, o mesmo nome da nossa); o `tools\build-release.ps1` não assina. Fonte: README e
+  `docs/plans/mod-signing.md` do repositório do launcher; cache local em `%LOCALAPPDATA%\DW2ModLauncher\SignatureChecks.json`.
 - Referência de mod bem feito: Refreshed Shipset Colors (`3833408745`, repositório `salemonz/DW2-Refreshed`).
 
 ### Teclado

@@ -25,6 +25,11 @@ Get-ChildItem $outDir -Recurse -File | Where-Object Extension -ne '.pdb' | ForEa
 }
 Write-Host "Copied $modName $($manifest.version) to $target"
 
+# A signature the launcher wrote when it published (dw2modlauncher.sig.json) covers the files of that release: after
+# copying new ones it no longer matches, and the launcher would report the mod as changed. The next publish signs again.
+$sig = Join-Path $target 'dw2modlauncher.sig.json'
+if (Test-Path $sig) { Remove-Item $sig; Write-Host 'Removed the old launcher signature (dw2modlauncher.sig.json)' }
+
 if ($NoRegister) { return }
 
 # The game loads the mods listed in mods.json; the launcher keeps a copy per profile (mods.<profile>.json).

@@ -1,3 +1,4 @@
+# Fallback: the launcher's Publish dialog makes the same release, signed (see README). This one does not sign.
 # Builds the release files the DW2 Mod Launcher reads from GitHub (same layout as the Refreshed mods):
 #   <id>-v<version>.zip             the package, inside a folder named after the mod
 #   <id>-v<version>.zip.sha256      "<hash>  <zip name>"
