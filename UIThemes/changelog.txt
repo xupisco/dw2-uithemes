@@ -1,6 +1,6 @@
 UI Themes - changelog
 
-Next
+0.8.0 (2026-12-02)
 - Smooth wheel zoom (a setting, on): the mouse wheel zooms the map smoothly
   toward the cursor, as Page Up and Page Down do, instead of a jump per
   notch. Ctrl+Alt+W turns it on or off for the session.
