@@ -141,6 +141,11 @@ Atualizado em 2026-11-25.
 - [x] O launcher gravou o primeiro `dw2modlauncher.hooks.json` do mod: uma claim com o Refreshed Ground Units v2 em `SpriteBatch.DrawSprite` (os dois prefixos `ref Color4` do Outlines/BorderSurvey e deles), marcada como compatível pelo Leandro ao publicar. Trazido para `UIThemes\`, junto com o `dw2modlauncher.json` (só a quebra de linha no fim). (2026-12-01)
 - [x] Tentativa de um tamanho de interface entre Normal e Large (postfixes em `GetScalingSizeFactor`, `GetFontSizesForScaling`, `SetScalingCore`): a barra do menu principal ficou mais estreita que os botões e cortou o "Civil". Desistido a pedido do Leandro e revertido sem commit. (2026-12-01)
 
+### 0.8.0 (2026-12-02)
+
+- [x] Zoom suave na roda (`SmoothZoom`, Ctrl+Alt+W), destravar a vista ao arrastar ou com as teclas de mover (`ViewUnlock`), Ctrl+Alt+H para a sombra do texto (`TextShadow`). Versão, install (DLL 0.8.0.0), push e **publicada na Workshop**, assinada, só na Steam; manifestos instalados iguais aos do repositório. (2026-12-02)
+- [ ] O launcher não gravou claims novas ao publicar (o `dw2modlauncher.hooks.json` ficou o de 2026-12-01), embora o `TextShadow` se sobreponha ao Settings Keeper (ListUnderConstruction, ResearchScreenTweaks, DropDownArrowInset) e ao Refreshed Galaxy View nos métodos de texto do `DrawingHelper`. Abrir o jogo com a 0.8.0, ver os avisos e marcar na próxima publicação.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
