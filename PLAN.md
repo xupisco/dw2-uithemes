@@ -144,7 +144,7 @@ Atualizado em 2026-11-25.
 ### 0.8.0 (2026-12-02)
 
 - [x] Zoom suave na roda (`SmoothZoom`, Ctrl+Alt+W), destravar a vista ao arrastar ou com as teclas de mover (`ViewUnlock`), Ctrl+Alt+H para a sombra do texto (`TextShadow`). Versão, install (DLL 0.8.0.0), push e **publicada na Workshop**, assinada, só na Steam; manifestos instalados iguais aos do repositório. (2026-12-02)
-- [ ] O launcher não gravou claims novas ao publicar (o `dw2modlauncher.hooks.json` ficou o de 2026-12-01), embora o `TextShadow` se sobreponha ao Settings Keeper (ListUnderConstruction, ResearchScreenTweaks, DropDownArrowInset) e ao Refreshed Galaxy View nos métodos de texto do `DrawingHelper`. Abrir o jogo com a 0.8.0, ver os avisos e marcar na próxima publicação.
+- [ ] O launcher não gravou claims novas ao publicar a 0.8.0 (só lista as sobreposições de uma versão que já rodou), embora o `TextShadow` se sobreponha ao Settings Keeper (ListUnderConstruction, ResearchScreenTweaks, DropDownArrowInset) e ao Refreshed Galaxy View nos métodos de texto do `DrawingHelper`. Depois de jogar com a 0.8.0, as 10 com o Settings Keeper 1.0.60 foram marcadas e salvas (2026-12-02) e o `hooks.json` voltou para `UIThemes`; o launcher não republica sem versão nova, então vão na próxima versão.
 
 ## Perguntas em aberto
 
