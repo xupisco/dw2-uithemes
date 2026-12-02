@@ -1,5 +1,16 @@
 UI Themes - changelog
 
+Next
+- Smooth wheel zoom (a setting, on): the mouse wheel zooms the map smoothly
+  toward the cursor, as Page Up and Page Down do, instead of a jump per
+  notch. Ctrl+Alt+W turns it on or off for the session.
+- Unlock view on pan (a setting, on): with the view locked on an item,
+  dragging the map with the left button or the keys that move the view
+  (WASD by default) unlock it; orbiting with the middle button and zooming
+  keep the lock.
+- Ctrl+Alt+H hides or shows the shadow under the interface text, for the
+  session.
+
 0.7.4 (2026-11-30)
 - Panel opacity: the leader's details shown while a character is hovered no
   longer pulse; panels the game leaves see-through now get a more solid

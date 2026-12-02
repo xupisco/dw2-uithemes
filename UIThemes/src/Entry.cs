@@ -88,6 +88,9 @@ internal static class Core
         // Installed even when off, so a mute left by a crash in an earlier session still gets undone.
         Install("Mute when unfocused", MuteOnBlur.Install);
         Install("Keep selection on pan", MapPan.Install);
+        Install("Smooth wheel zoom", SmoothZoom.Install);
+        Install("Unlock view on pan", ViewUnlock.Install);
+        Install("Text shadow", TextShadow.Install);
         Install("System summary line", CalloutFix.Install);
         Install("Hold hovered system", HoverHold.Install);
         Install("Main menu buttons", MenuButtons.Install);
@@ -107,6 +110,8 @@ internal static class Core
         string title = "Theme";
         bool mute = false;
         bool keepSelection = true;
+        bool smoothZoom = true;
+        bool unlockOnPan = true;
         float panelOpacity = 0f;
         string font = "Game", fontRegular = null, fontBold = null;
         try
@@ -150,6 +155,16 @@ internal static class Core
             {
                 keepSelection = false;
             }
+            if (root.TryGetProperty("SmoothWheelZoom", out var sz) && (sz.ValueKind == JsonValueKind.False
+                || (sz.ValueKind == JsonValueKind.String && bool.TryParse(sz.GetString(), out bool szb) && !szb)))
+            {
+                smoothZoom = false;
+            }
+            if (root.TryGetProperty("UnlockViewOnPan", out var up) && (up.ValueKind == JsonValueKind.False
+                || (up.ValueKind == JsonValueKind.String && bool.TryParse(up.GetString(), out bool upb) && !upb)))
+            {
+                unlockOnPan = false;
+            }
             mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
                 && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
@@ -172,7 +187,9 @@ internal static class Core
         WindowTitle.Current = WindowTitle.Parse(title);
         MuteOnBlur.Enabled = mute;
         MapPan.Enabled = keepSelection;
-        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")} ({source}).");
+        SmoothZoom.Enabled = smoothZoom;
+        ViewUnlock.Enabled = unlockOnPan;
+        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")} ({source}).");
     }
 
     /// <summary>The game's brief on-screen message (theme name, toggles).</summary>
@@ -199,6 +216,14 @@ internal static class Core
         if (ctrl && alt && input.IsKeyPressed(Stride.Input.Keys.S))
         {
             ShowBrief($"Mute when unfocused: {(MuteOnBlur.Toggle() ? "on" : "off")}");
+        }
+        if (ctrl && alt && input.IsKeyPressed(Stride.Input.Keys.W))
+        {
+            ShowBrief($"Smooth wheel zoom: {(SmoothZoom.Toggle() ? "on" : "off")}");
+        }
+        if (ctrl && alt && input.IsKeyPressed(Stride.Input.Keys.H))
+        {
+            ShowBrief($"Text shadow: {(TextShadow.Toggle() ? "off" : "on")}");
         }
     }
 
@@ -230,6 +255,7 @@ internal static class Core
             {
                 SelectionHistory.MouseButtons(__instance, input);
             }
+            SmoothZoom.Tick();
             Diagnostics.CheckFlags();
         }
         catch (Exception e)
