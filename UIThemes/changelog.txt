@@ -1,6 +1,6 @@
 UI Themes - changelog
 
-Next
+0.8.1 (2026-12-03)
 - System summary: the icons that open above a group ("15" ships) stay inside
   the panel; at times the game left them sticking out to one side.
 
