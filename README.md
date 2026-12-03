@@ -2,6 +2,8 @@
 
 A Distant Worlds 2 mod that recolors the game's interface with themes, can make its panels solid and change its font, and lets you pan the map without losing the selection. Themes are plain JSON files, and the visual editor in `tools\` creates them.
 
+Get it on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3845713174). Requires the [DW2 Mod Launcher](https://github.com/lucky-wolf/DW2-Mod-Launcher/releases). Tested with Distant Worlds 2 version 1.3.8.8.
+
 - Findings about the game and the color map: [FINDINGS.md](FINDINGS.md) (development notes, in Portuguese)
 - Status and next steps: [PLAN.md](PLAN.md) (in Portuguese)
 
@@ -26,7 +28,7 @@ While the game is running the DLL is locked: close the game to install a new DLL
 
 ## Use
 
-- **Pick the theme:** in the DW2 Mod Launcher, **UI theme** option (Off, Amethyst, Basalt, Graphite, Obsidian, Synthwave; Basalt by default). Without the launcher, use `options.json` in the mod's folder: `{"Theme": "Basalt"}`. The theme applies from the moment the game starts.
+- **Pick the theme:** in the DW2 Mod Launcher, **UI theme** option (Off, Amethyst, Basalt, Graphite, Obsidian, Synthwave; Basalt by default). The theme applies from the moment the game starts.
 - **In game:**
 
   | Shortcut | Action |
@@ -35,25 +37,30 @@ While the game is running the DLL is locked: close the game to install a new DLL
   | `Ctrl+Alt+-` | previous theme |
   | `Ctrl+Alt+0` | shows the current theme |
   | `Ctrl+Alt+S` | mute when unfocused on/off; the state shows on screen |
+  | `Ctrl+Alt+W` | smooth wheel zoom on/off |
+  | `Ctrl+Alt+H` | hides or shows the shadow under the interface text |
   | mouse buttons 4 / 5 | back / forward in the selected object window (its `<` and `>`) |
 
-  A theme or mute switched with a shortcut lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
+  What a shortcut switches lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
 - **Window:** these came from Window Fit, the author's personal mod, merged in 0.6.0.
   - **Layout after resize** (always on): when the window is resized or moved to a monitor with another resolution, the game resizes the 3D view but leaves the panels laid out for the old size. Once the window stops changing (0.3 s), the mod lays the UI out again as the options' OK does (`SetScaling`, `SetCockpitUserInterface`, `SetMessageControlPositions`). Only with a game loaded, and not while the game resizes the window itself.
   - **Title bar** (`WindowTitle`: `Off`, `Dark`, `Theme`; `Theme` by default): in windowed mode the game's title bar is white. `Dark` asks Windows for the dark bar; `Theme` also paints it with the theme's `HeaderBackColor` and `HeaderForeColor` (Windows 11; Windows 10 stays dark) and follows theme switches; with the UI theme Off it is the plain dark bar.
   - **Mute when unfocused** (`MuteWhenUnfocused`, off by default): mutes the game's audio sessions in Windows (the volume mixer's switch) 0.5 s after another window takes the focus, and unmutes them when the game comes back. It never changes the game's volume settings, leaves sessions muted by the player alone, and a marker file undoes a mute left by a crash. `Ctrl+Alt+S` toggles it for the session.
-  - Without the launcher: `{"Theme": "Basalt", "WindowTitle": "Theme", "MuteWhenUnfocused": true, "KeepSelectionOnPan": true, "PanelOpacity": 1, "Font": "Lato"}` in `options.json`.
 - **Map:**
   - **Keep selection when panning** (`KeepSelectionOnPan`, on by default): on a left press on the map the game selects what is under the cursor right away, so starting a pan on empty space cleared the selection. The mod holds that selection until the button is released and applies it only if the mouse moved 6 px or less (a click); after a drag it is dropped. With Shift or Ctrl the game's behavior is kept.
+  - **Smooth wheel zoom** (`SmoothWheelZoom`, on by default): the mouse wheel zooms the map smoothly toward the cursor, as Page Up and Page Down do, instead of a jump per notch. `Ctrl+Alt+W` toggles it for the session.
+  - **Unlock view on pan** (`UnlockViewOnPan`, on by default): with the view locked on an item (Lock View on Selected), dragging the map with the left button or the keys that move the view (WASD by default) unlock it; orbiting with the middle button and zooming keep the lock.
   - **Mouse buttons 4 and 5** (always on): back and forward in the selected object window's history, the same as its `<` and `>`.
   - **Hovered system stays put** (always on): the game picks the hovered star system from the small name badges only, so moving the mouse inside a system's open panel closed it or switched to another system whose name badge lay underneath. While the mouse is inside the open panel of the hovered system, the mod keeps that system. With Refreshed Galaxy and Overlays, its bigger panels count too (found by reflection; without that mod, only the game's panel region).
   - **System summary line** (always on): in the galaxy view, the line from an item in the system summary at the bottom to the object on the map used the system scale (the star as origin, divisor 25) with the galaxy camera and pointed far off. The mod hands it the galaxy's origin and divisor while it draws.
+  - **System summary icons** (always on): the icons that open above a group in the system summary ("15" ships) stay inside the panel; at times the game left them sticking out to one side.
 - **Panels and text:**
   - **Panel opacity** (`PanelOpacity`, 0 to 1, 0 by default): how solid the panels are over the map. 0 is the game's look; 1 is solid. Every see-through part moves that far toward solid (game + (solid − game) × setting): the preview windows (`UserInterfaceController.PreviewWindowOpacity`, game 0.8), panels that settle below full opacity such as a leader's details on hover (target 0.85), the top-left menu sections, the panel background colors (`BackColorLightTransparent*`, `MainViewHeaderBackColor`, `HoverInfoBackColor`), the fading gradient behind big panels such as an empire's details (a solid layer underneath), and the dark bands behind the rows of the selected object window and of the message log (the `CollapsiblePanelList` named `MessageLog` only: other collapsible lists, such as the Game Settings sections, draw a dark see-through panel over their labels). Works with the UI theme Off too.
   - **Font** (`Font`: `Game`, `Barlow`, `Fira Sans`, `Lato`, `Rajdhani`, `Titillium Web`, `Custom file`; `Game` by default): the game draws all its text with one family of pre-built bitmap fonts (42: regular and bold, sizes 4 to 48). The mod puts a Stride dynamic font of the same size in place of each, rasterized from the chosen .ttf. Stride's dynamic fonts read only the game's content database, so a prefix on its private `FontManager.LoadFontInMemory` hands it the file's bytes. With `Custom file`, `FontRegular` and `FontBold` take a path or a file name in the Windows Fonts folder (`segoeui.ttf`, `segoeuib.ttf`). Needs a restart. Wider fonts can crowd narrow columns.
 - **Settings Keeper:** its extra color schemes (1.0.56) recolor buttons, borders and the overlay tint in every scheme from a `SetColorScheme` postfix at priority 0, and the main menu buttons after the menu is built. The theme's postfix runs below `Priority.Last`, and the main menu buttons get back their colors while a theme is on.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 - **Log:** `<game>\data\Logs\DW2UIThemes\DW2UIThemes.log`.
+- **Without the launcher** (development): the game's own loader starts the mod through `Mod`, and the options come from `options.json` in the mod's folder, for example `{"Theme": "Basalt", "PanelOpacity": 1, "Font": "Lato"}`. The Workshop version is made and tested with the launcher only.
 
 ## Make a theme
 
