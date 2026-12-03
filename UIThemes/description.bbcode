@@ -2,21 +2,13 @@
 
 [h1]New colors for the game's interface: panels, buttons, tabs, lists and tooltips. Five themes included, switchable in game. Plus: solid panels, a choice of fonts, and panning the map without losing your selection.[/h1]
 
-[h2]/========== NEW IN 0.7 ==========\[/h2]
-[list]
-[*][b]Panel opacity:[/b] make the panels solid, or anything in between. Panels that fade toward the bottom (an empire's details), the boxes that open when you hover a list item, a leader's details on hover, the message log and the rows of the selected object window stop showing the map through them. 0 keeps the game's look.
-[*][b]Font:[/b] the interface text in Barlow, Fira Sans, Lato, Rajdhani or Titillium Web, free fonts shipped with the mod, or any .ttf file you have.
-[*][b]Settings Keeper 1.0.56:[/b] its extra color schemes no longer take over the theme's buttons, borders and main menu.
-[*]Hovered star systems: a click no longer goes to a system whose panel has already closed.
-[/list]
-
-[h2]/========== REQUIREMENTS ==========\[/h2]
+[h2]Requirements[/h2]
 [list]
 [*][url=https://github.com/lucky-wolf/DW2-Mod-Launcher/releases]DW2 Mod Launcher[/url] (recommended, to pick the theme in its settings)
-[*]Tested with Distant Worlds 2 version 1.3.8.4
+[*]Tested with Distant Worlds 2 version 1.3.8.8
 [/list]
 
-[h2]/========== WHAT IT DOES ==========\[/h2]
+[h2]What it does[/h2]
 [h3]Five themes[/h3]
 [list]
 [*][b]Basalt[/b] (default)
@@ -27,8 +19,10 @@
 [/list]
 Each theme recolors panel backgrounds, window headers, borders, buttons, active tabs, list selections, dropdowns, progress bars and the info boxes. Pick [b]Off[/b] to keep the game's own colors.
 
-[h3]Cleaner panels and tooltips[/h3]
+[h3]Panels, tooltips and fonts[/h3]
 [list]
+[*][b]Panel opacity:[/b] make the panels solid, or anything in between: the ones that fade toward the bottom, hover boxes, the message log and the selected object window stop showing the map through them.
+[*][b]Font:[/b] the interface text in Barlow, Fira Sans, Lato, Rajdhani or Titillium Web, free fonts shipped with the mod, or any .ttf file you have.
 [*][b]No side gradient on panels:[/b] panel backgrounds are a single flat color, the selected object window included.
 [*][b]Tooltips follow the theme:[/b] text tooltips and the tooltips of the selected object window use the theme's background.
 [*][b]Solid tooltips:[/b] themes can draw tooltips without the panel's transparency, so the text behind them no longer shows through.
@@ -37,7 +31,7 @@ Each theme recolors panel backgrounds, window headers, borders, buttons, active 
 [h3]Switch themes in game[/h3]
 [list]
 [*][b]Ctrl+Alt+Plus[/b]: next theme (Off included). The theme name shows on screen.
-[*][b]Ctrl+Alt+Sinus[/b]: previous theme.
+[*][b]Ctrl+Alt+Minus[/b]: previous theme.
 [*][b]Ctrl+Alt+0[/b]: shows the current theme.
 [/list]
 Buttons, tabs and list selections already on screen switch along with the theme. A theme switched this way lasts for the session; the theme in the launcher settings is the one used when the game starts.
@@ -57,10 +51,20 @@ Buttons, tabs and list selections already on screen switch along with the theme.
 [*][b]Ctrl+Alt+H[/b] hides or shows the shadow under the interface text.
 [*][b]Mouse buttons 4 and 5:[/b] back and forward through the selected object window's history, like its arrows.
 [*][b]Star system panels stay put:[/b] while the mouse is inside a hovered system's open panel, that system stays hovered (the game only checked the small name badges).
-[*][b]System summary line:[/b] in the galaxy view, the line from the system summary at the bottom to the map points at the object.
+[*][b]System summary:[/b] in the galaxy view, the line from the summary at the bottom to the map points at the object, and the icons that open above a group stay inside the panel.
 [/list]
 
-[h2]/========== SETTINGS ==========\[/h2]
+[h3]Make your own theme[/h3]
+Themes are plain JSON files in the mod's [i]themes[/i] folder. The easiest way to make one is the theme editor, [url=https://xupisco.github.io/dw2-uithemes/]online here[/url] and also in the mod's folder:
+[olist]
+[*]Open the [url=https://xupisco.github.io/dw2-uithemes/]online editor[/url], or [i]theme-editor.html[/i] from the mod's folder in your browser (it works offline).
+[*]Start from one of the themes, adjust the colors on the preview and copy the JSON.
+[*]Save it in the [i]themes[/i] folder as a new .json file.
+[*]In game, press Ctrl+Alt+Plus until your theme shows up.
+[/olist]
+Colors are [i]#RRGGBB[/i], or [i]#RRGGBBAA[/i] with transparency. One [i]Borders[/i] color sets every border and divider at once; the editor marks the rows that follow it as "auto". The folder is read again on every switch, so you can edit a theme with the game open. To start the game with your own theme, put its name in [i]options.json[/i] (without the launcher).
+
+[h2]Settings[/h2]
 On the mod's settings page in the DW2 Mod Launcher:
 [list]
 [*][b]UI theme[/b] (Basalt by default): Off, Amethyst, Basalt, Graphite, Obsidian or Synthwave.
@@ -72,26 +76,14 @@ On the mod's settings page in the DW2 Mod Launcher:
 [/list]
 Without the launcher, create [i]options.json[/i] in the mod's folder with [i]{"Theme": "Graphite", "PanelOpacity": 1, "Font": "Lato"}[/i].
 
-[h2]/========== MAKE YOUR OWN THEME ==========\[/h2]
-Themes are plain JSON files in the mod's [i]themes[/i] folder. The easiest way to make one is the theme editor, [url=https://xupisco.github.io/dw2-uithemes/]online here[/url] and also in the mod's folder:
-[olist]
-[*]Open the [url=https://xupisco.github.io/dw2-uithemes/]online editor[/url], or [i]theme-editor.html[/i] from the mod's folder in your browser (it works offline).
-[*]Start from one of the themes, adjust the colors on the preview and copy the JSON.
-[*]Save it in the [i]themes[/i] folder as a new .json file.
-[*]In game, press Ctrl+Alt+Plus until your theme shows up.
-[/olist]
-Colors are [i]#RRGGBB[/i], or [i]#RRGGBBAA[/i] to set transparency too. One [i]Borders[/i] color sets every border and divider at once, opacity included; the editor marks the rows that follow it as "auto", and you only change the ones that should differ. The folder is read again on every switch, so you can edit a theme with the game open and see it by switching away and back. To start the game with your own theme, put its name in [i]options.json[/i] (without the launcher).
-
-Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an issue, so it can join the mod.
-
-[h2]/========== GOOD TO KNOW ==========\[/h2]
+[h2]Good to know[/h2]
 [list]
 [*][b]Works with the game's color schemes.[/b] The theme goes on top of the scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
 [*][b]Not everything follows the theme.[/b] The system panel at the bottom center and map elements (selection frame, icons, population bar) keep the game's look.
 [*][b]Log:[/b] data\Logs\DW2UIThemes\DW2UIThemes.log, in the game folder.
 [/list]
 
-[h2]/========== COMPATIBILITY ==========\[/h2]
+[h2]Compatibility[/h2]
 [list]
 [*][b]Doesn't change any game data or saves.[/b] Colors are changed in memory only. Muting uses the Windows volume mixer, never the game's volume settings.
 [*][b]Works in existing saves.[/b] Safe to add or remove at any time.
@@ -100,7 +92,7 @@ Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an
 [*][b]Other UI mods:[/b] a mod that also changes interface colors may override some of the theme, or the other way around.
 [/list]
 
-[h2]/========== HOW TO USE THIS MOD ==========\[/h2]
+[h2]How to use it[/h2]
 [olist]
 [*]Install the [url=https://github.com/lucky-wolf/DW2-Mod-Launcher/releases]DW2 Mod Launcher[/url] if you don't have it.
 [*]Subscribe to this mod here in Steam Workshop.
@@ -108,6 +100,16 @@ Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an
 [*]In game, try the other themes with Ctrl+Alt+Plus.
 [/olist]
 
-[h2]/========== CREDITS ==========\[/h2]
+[h2]Feedback welcome[/h2]
+Something that does not follow the theme, or looks off next to another mod? Tell me in the comments or open an issue: [url=https://github.com/xupisco/dw2-uithemes/issues]github.com/xupisco/dw2-uithemes[/url]. A screenshot helps the most.
+Made a theme you like? The editor's [b]Share on GitHub[/b] button sends it as an issue, so it can join the mod.
+
+[h2]Also by me[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846464373]Empire Overview[/url]: your empire as a web page for a second screen.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3848883367]Português do Brasil (pt-BR)[/url]: the game in Brazilian Portuguese.
+[/list]
+
+[h2]Credits[/h2]
 Made by Leandro with the help of Claude, Anthropic's AI assistant, which wrote much of the code, the tools and the documentation.
 Source code (MIT license): [url=https://github.com/xupisco/dw2-uithemes]github.com/xupisco/dw2-uithemes[/url]
