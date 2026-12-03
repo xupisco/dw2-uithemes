@@ -12,7 +12,7 @@ namespace DW2UIThemes;
 /// Triggered by flag files in the output folder (checked once a second):
 /// dump.flag writes the current colors, toggle.flag turns the test colors on/off,
 /// borders.flag records which controls draw borders and in what color (BorderSurvey),
-/// clicks.flag the map's selection calls (ClickProbe), zoom.flag the map's zoom calls (ZoomProbe), callouts.flag the system summary's line (CalloutProbe),
+/// clicks.flag the map's selection calls (ClickProbe), zoom.flag the map's zoom calls (ZoomProbe), elevation.flag the camera's tilt and its clamp (ElevationProbe),callouts.flag the system summary's line (CalloutProbe),
 /// hover.flag how the map picks the hovered system (HoverProbe), opacity.flag the see-through controls
 /// on screen (OpacityProbe), paneldraw.flag the see-through draws of the empire panel and
 /// the selected-object window, drawall.flag the big see-through draws anywhere (PanelDrawProbe).
@@ -84,6 +84,11 @@ internal static class Diagnostics
             ZoomProbe.Start();
         }
         ZoomProbe.Check();
+        if (TakeFlag("elevation.flag"))
+        {
+            ElevationProbe.Start();
+        }
+        ElevationProbe.Check();
         if (TakeFlag("callouts.flag"))
         {
             CalloutProbe.Start();

@@ -233,6 +233,8 @@ Temas em `UIThemes\probes\`, que não vão no pacote. Cada uma pinta campos susp
 - **Solução do mod (`CalloutFix`):** prefixo no `DrawCallout`, só com `useLocationData` falso e a cena em Galaxy, troca `OriginOffsetX/Y` e `CoordinateDivisor` do painel pelos do `_GraphicsNodesGalaxy`, e o finalizer devolve os valores. **confirmado** no jogo pelo usuário.
 - **Ícones de um grupo aberto fora do painel** (às vezes): passar o mouse num grupo (ex.: "19" naves) abre fileiras de ícones acima dele, em `SystemSummary.ActiveItem.ItemRegions` (`ActiveItem.Region` é o grupo). As fileiras ocupam a largura útil do painel (`Size.X − 2 × Padding` = 390 px; `SubItemMaximumWidth` = 400), mas na posição em que o painel estava quando foram montadas: ícones em x 703..1093 com o painel em 765..1155. O painel fica centrado na tela e muda de largura com o conteúdo, e as regiões não são refeitas. `DrawCockpitModeItems...` não são chamados nesse painel (tudo fica no `Render`). **confirmado** (log, 2026-11-29)
   - Baixar o `SubItemMaximumWidth` durante o `Render` não muda os ícones (as regiões não são recalculadas ali) e encolhe o próprio painel. Ideia não testada: deslocar `ItemRegions` para dentro do painel num prefixo do `Render`. Deixado de lado pelo usuário ("frescura").
+  - **Tentativa (`SummaryIcons`, 2026-12-02):** prefixo em `SystemSummary.Render` (as duas) e `Update`: se a caixa das `ActiveItem.ItemRegions` sai de `Position.X + Padding .. Position.X + Size.X − Padding`, desloca todas no X de volta para dentro (o mouse usa as mesmas regiões). Loga as 10 primeiras correções ("System summary icons: ... moved N px"). Supõe que `Position` é de tela (a medição de 29/11 bateu assim).
+    - **1º teste (2026-12-02):** disparou ("15 icons at x 610..1000, panel 688..1233; moved +78 px") e os ícones ficaram dentro, mas encostados à esquerda; sem o bug, o jogo os centraliza no painel (o centro do painel, 960, é o centro da tela). O deslocamento do bug varia (62 px em 29/11, 78 a 155 aqui). Agora, quando saem do painel, vão para o centro dele. Falta ver no jogo.
 
 ## Sistema em hover no mapa (sonda `hover.flag`, 2026-11-29)
 
@@ -243,6 +245,17 @@ Temas em `UIThemes\probes\`, que não vão no pacote. Cada uma pinta campos susp
 - **Solução do mod (`HoverHold`):** postfix no `DetermineHoveredSystem`: se o mouse está dentro do painel aberto do `HoveredSystem` atual (`CartoucheRegionsHovered` com o mesmo `Id`, ou o retângulo do último `DrawContent` com `hover` do Refreshed, até 10 quadros), mantém esse sistema. Sem o Refreshed, usa só a região do jogo. **confirmado** no jogo pelo usuário, com o Refreshed.
   - **Bug (2026-11-30):** o painel sumia e o clique continuava indo para o sistema, como se o painel estivesse lá. Hipótese: o jogo mantém a região aberta de quem está em `HoveredSystem` mesmo quando nada é desenhado nela, e segurar o sistema mantém a região viva (laço). Correção: com o Refreshed, vale só o retângulo que ele desenhou nos últimos 10 quadros; a região do jogo só conta sem o Refreshed. **confirmado** no jogo pelo usuário (2026-11-30).
 - Não testado sem o Refreshed (se o jogo puro também troca).
+
+## Inclinação da câmera na Forma Livre (sonda `elevation.flag`, 2026-12-02)
+
+- **Quem inclina:** com o mouse arrastando na vertical, `ScaledRenderer.RotateCameraWithElevation(mouseMove, camera, graphicsNodes, minimumElevation)` chama o estático `DWRendererBase.ElevateCamera(movement, movementRate: 0.25, camera, limitElevation: true, minimumElevationRadians: 1.7708, graphicsNodes)`. Cada passo do mouse muda uns 0,15° por pixel. Modo lido em `ScaledRenderer._ViewMode` (`SceneViewMode.FreeForm`). **confirmado** (1.710 chamadas em 30 s, todas em FreeForm com esses argumentos)
+- **Limites medidos** (inclinação = ângulo do `Forward` abaixo do plano, Y para cima):
+  - Em cima: para em **84,4–84,5°** (`Forward.Y` = −0,995), uns 5,5° antes de olhar reto para baixo. Não vem dos argumentos; deve ser fixo dentro do `ElevateCamera`, para o `Forward` não ficar paralelo ao eixo.
+  - Embaixo: para em **10,8–11,3°**. Bate com `minimumElevationRadians` = 1,7708 rad = 101,5° medidos do eixo vertical (90° + ~11°).
+  - No limite, o movimento chega com valor e a inclinação não muda; o `Up` não vira.
+- **Como destravar (não testado):** prefixo no `ElevateCamera`, só na Forma Livre, baixando `minimumElevationRadians` (π/2 = horizontal; menos que isso olha o plano por baixo) ou passando `limitElevation` falso (efeito desconhecido; pode soltar a trava de cima e virar a câmera).
+- **Riscos de olhar por baixo ou rente ao plano:** o jogo é 3D, mas tudo fica num plano. Superfícies chatas (alcance, territórios, rotas, fundo da galáxia) podem ser de uma face só e sumir vistas de baixo. Perto da horizontal, o raio do mouse quase não cruza o plano, então clique, zoom no cursor (`SmoothZoom`) e pan ficam instáveis. Talvez seja o motivo dos ~11°.
+- **Adiado pelo usuário (2026-12-02):** nada muda por ora. Se voltar, começar por um teste por flag com os dois jeitos. A sonda é `UIThemes\src\ElevationProbe.cs`.
 
 ## Compatibilidade com outros mods
 

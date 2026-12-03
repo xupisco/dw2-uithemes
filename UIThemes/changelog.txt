@@ -1,5 +1,9 @@
 UI Themes - changelog
 
+Next
+- System summary: the icons that open above a group ("15" ships) stay inside
+  the panel; at times the game left them sticking out to one side.
+
 0.8.0 (2026-12-02)
 - Smooth wheel zoom (a setting, on): the mouse wheel zooms the map smoothly
   toward the cursor, as Page Up and Page Down do, instead of a jump per

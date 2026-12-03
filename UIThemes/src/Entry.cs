@@ -93,6 +93,7 @@ internal static class Core
         Install("Text shadow", TextShadow.Install);
         Install("System summary line", CalloutFix.Install);
         Install("Hold hovered system", HoverHold.Install);
+        Install("System summary icons", SummaryIcons.Install);
         Install("Main menu buttons", MenuButtons.Install);
         Install("Panel opacity", PanelOpacity.Install);
         Install("Font", FontSwap.Install);
