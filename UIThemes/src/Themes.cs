@@ -16,6 +16,9 @@ internal sealed class Theme
 
     /// <summary>"opaqueTooltips": draw tooltips at full opacity instead of the owning panel's.</summary>
     public bool OpaqueTooltips;
+
+    /// <summary>From the player's themes folder (Themes.UserFolder), not the mod's.</summary>
+    public bool User;
 }
 
 /// <summary>
@@ -113,7 +116,14 @@ internal static class Themes
     private static int lastScheme = -1;
     private static bool reapplying;
 
+    /// <summary>The mod's own themes (themes\ in the mod folder).</summary>
     public static string Folder { get; set; }
+
+    /// <summary>
+    /// The player's themes, outside the mod folder so a Workshop update leaves them alone and the mod's signed files
+    /// stay as published. A theme here with the same name (or file name) as one of the mod's takes its place.
+    /// </summary>
+    public static string UserFolder { get; set; }
 
     public static string CurrentName => current?.Name ?? "Off";
 
@@ -128,9 +138,9 @@ internal static class Themes
         current = Find(wantedName);
         if (current == null && !IsOff(wantedName))
         {
-            Log.Warn($"Theme \"{wantedName}\" not found in {Folder}; using Off.");
+            Log.Warn($"Theme \"{wantedName}\" not found in {Folder} or {UserFolder}; using Off.");
         }
-        Log.Info($"Theme: {CurrentName} ({source}).");
+        Log.Info($"Theme: {CurrentName}{Where()} ({source}).");
         Reapply();
     }
 
@@ -267,7 +277,7 @@ internal static class Themes
         int index = names.FindIndex(n => string.Equals(n, CurrentName, StringComparison.OrdinalIgnoreCase));
         index = ((index < 0 ? 0 : index) + step + names.Count) % names.Count;
         current = Find(names[index]);
-        Log.Info($"Theme: {CurrentName} (hotkey).");
+        Log.Info($"Theme: {CurrentName}{Where()} (hotkey).");
         Reapply();
         Announce();
     }
@@ -329,22 +339,23 @@ internal static class Themes
 
     private static void Reload()
     {
-        var themes = new List<Theme>();
         if (Folder == null || !Directory.Exists(Folder))
         {
-            Log.Warn($"Themes folder not found: {Folder}");
-            loaded = themes;
-            return;
+            WarnOnce($"Themes folder not found: {Folder}");
         }
-        foreach (var path in Directory.GetFiles(Folder, "*.json").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        var themes = LoadFolder(Folder, user: false);
+        foreach (var mine in LoadFolder(UserFolder, user: true))
         {
-            try
+            // The player's theme replaces the mod's one of the same name, in its place in the list.
+            int same = themes.FindIndex(t => SameTheme(t, mine));
+            if (same >= 0)
             {
-                themes.Add(Load(path));
+                WarnOnce($"{mine.File} in {UserFolder} replaces the mod's {themes[same].File}.");
+                themes[same] = mine;
             }
-            catch (Exception e)
+            else
             {
-                WarnOnce($"Skipped {Path.GetFileName(path)}: {e.Message}");
+                themes.Add(mine);
             }
         }
         loaded = themes;
@@ -353,6 +364,33 @@ internal static class Themes
             current = Find(current.Name); // Pick up edits to the active theme.
         }
     }
+
+    private static List<Theme> LoadFolder(string folder, bool user)
+    {
+        var themes = new List<Theme>();
+        if (folder == null || !Directory.Exists(folder))
+        {
+            return themes;
+        }
+        foreach (var path in Directory.GetFiles(folder, "*.json").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var theme = Load(path);
+                theme.User = user;
+                themes.Add(theme);
+            }
+            catch (Exception e)
+            {
+                WarnOnce($"Skipped {(user ? "your theme " : "")}{Path.GetFileName(path)}: {e.Message}");
+            }
+        }
+        return themes;
+    }
+
+    private static bool SameTheme(Theme a, Theme b) =>
+        string.Equals(a.Name, b.Name, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Path.GetFileNameWithoutExtension(a.File), Path.GetFileNameWithoutExtension(b.File), StringComparison.OrdinalIgnoreCase);
 
     private static Theme Load(string path)
     {
@@ -420,6 +458,8 @@ internal static class Themes
         IsOff(name) ? null : loaded.FirstOrDefault(t =>
             string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)
             || string.Equals(Path.GetFileNameWithoutExtension(t.File), name, StringComparison.OrdinalIgnoreCase));
+
+    private static string Where() => current is { User: true } ? $" ({current.File} from your themes folder)" : "";
 
     private static bool IsOff(string name) => string.Equals(name, "Off", StringComparison.OrdinalIgnoreCase);
 

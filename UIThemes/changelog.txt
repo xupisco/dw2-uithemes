@@ -26,6 +26,11 @@ UI Themes - changelog
   palette makes it from base.
 - Basalt is now made from a palette. Small changes: slightly dimmer text, and
   the rows background and label boxes take its base color.
+- Your own themes: save them in data\Themes\DW2UIThemes in the game folder
+  (the mod creates it), outside the mod folder, so a Workshop update leaves
+  them alone. New UI theme option Custom, with the theme's name in Custom
+  theme, starts the game with one of them. A theme there with the name of an
+  included one replaces it.
 - Theme editor redone around the palette: a preview laid out like the game
   (top-left menu, selected object window, messages, system summary, map
   buttons) with a switch for each panel; every color follows the palette or is

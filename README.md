@@ -24,11 +24,12 @@ Options:
 - `-NoRegister`: copy only, without touching the mod lists.
 - `-GameDir "..."`: another game folder.
 
-While the game is running the DLL is locked: close the game to install a new DLL. Theme JSON files can be copied to `<game>\mods\DW2UIThemes\themes\` at any time.
+While the game is running the DLL is locked: close the game to install a new DLL. Theme JSON files can be copied to `<game>\mods\DW2UIThemes\themes\` (the mod's) or `<game>\data\Themes\DW2UIThemes\` (your own) at any time.
 
 ## Use
 
-- **Pick the theme:** in the DW2 Mod Launcher, **UI theme** option (Off, Amethyst, Basalt, Graphite, Obsidian, Synthwave; Basalt by default). The theme applies from the moment the game starts.
+- **Pick the theme:** in the DW2 Mod Launcher, **UI theme** option (Off, Amethyst, Basalt, Graphite, Obsidian, Synthwave, Custom; Basalt by default). The theme applies from the moment the game starts. **Custom** uses the theme named in **Custom theme** (its `"name"` or file name).
+- **Your own themes:** `<game>\data\Themes\DW2UIThemes\` (the mod creates it). Outside the mod folder, so a Workshop update does not touch them and the mod's signed files stay as published. A theme there with the name (or file name) of an included one replaces it, in its place in the list.
 - **In game:**
 
   | Shortcut | Action |
@@ -41,7 +42,7 @@ While the game is running the DLL is locked: close the game to install a new DLL
   | `Ctrl+Alt+H` | hides or shows the shadow under the interface text |
   | mouse buttons 4 / 5 | back / forward in the selected object window (its `<` and `>`) |
 
-  What a shortcut switches lasts for the session only. The `themes\` folder is read again on every switch, so an edited JSON shows up by switching away and back.
+  What a shortcut switches lasts for the session only. Both themes folders are read again on every switch, so an edited JSON shows up by switching away and back.
 - **Window:** these came from Window Fit, the author's personal mod, merged in 0.6.0.
   - **Layout after resize** (always on): when the window is resized or moved to a monitor with another resolution, the game resizes the 3D view but leaves the panels laid out for the old size. Once the window stops changing (0.3 s), the mod lays the UI out again as the options' OK does (`SetScaling`, `SetCockpitUserInterface`, `SetMessageControlPositions`). Only with a game loaded, and not while the game resizes the window itself.
   - **Title bar** (`WindowTitle`: `Off`, `Dark`, `Theme`; `Theme` by default): in windowed mode the game's title bar is white. `Dark` asks Windows for the dark bar; `Theme` also paints it with the theme's `HeaderBackColor` and `HeaderForeColor` (Windows 11; Windows 10 stays dark) and follows theme switches; with the UI theme Off it is the plain dark bar.
@@ -69,7 +70,7 @@ The easiest way is the editor, online at **https://xupisco.github.io/dw2-uitheme
 
 1. Open `tools\theme-editor.html` in a browser (it works offline), or the online page.
 2. Pick a starting point, set the nine palette colors, adjust single colors where needed (untick "auto") and click **Copy JSON**. The preview is laid out like the game; **Show** hides or shows each of its panels.
-3. Save it as `UIThemes\themes\<name>.json` and add the name to `options` in `UIThemes\settings.schema.json`.
+3. To try it, save it in `<game>\data\Themes\DW2UIThemes\` and pick it with the shortcuts, or with UI theme Custom. To ship it with the mod, save it as `UIThemes\themes\<name>.json` and add the name to `options` in `UIThemes\settings.schema.json`.
 4. Run `.\tools\build-editor.ps1` so the editor includes the new theme as a preset. It writes `tools\theme-editor.html` and `docs\index.html`; commit both so the online editor follows.
 
 **Themes from players:** the editor's **Share on GitHub** button opens a "New theme" issue (form in `.github\ISSUE_TEMPLATE\theme.yml`, label `theme`) with the name and the JSON filled in. The form asks the player to agree to the MIT license.

@@ -60,6 +60,17 @@ internal static class Core
         Log.Info($"DW2 UI Themes {typeof(Core).Assembly.GetName().Version} starting (via {via}).");
         Log.Info($"Mod folder: {ModDir}");
         Themes.Folder = Path.Combine(ModDir, "themes");
+        Themes.UserFolder = Path.Combine(GameDir, "data", "Themes", "DW2UIThemes");
+        try
+        {
+            // Made up front, so players find where their own themes go.
+            Directory.CreateDirectory(Themes.UserFolder);
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"Could not create {Themes.UserFolder}: {e.Message}");
+        }
+        Log.Info($"Your themes folder: {Themes.UserFolder}");
 
         // Below Priority.Last, so the theme goes on top of what other mods do after a scheme change. Settings
         // Keeper adds schemes through its own SetColorScheme postfixes; one of them (1.0.56, Royal) uses priority 0
@@ -108,7 +119,7 @@ internal static class Core
     public static void ApplyOptions(string json, string source)
     {
         // Same defaults as settings.schema.json.
-        string theme = "Basalt";
+        string theme = "Basalt", customTheme = null;
         string title = "Theme";
         bool mute = false;
         bool keepSelection = true;
@@ -124,6 +135,10 @@ internal static class Core
             if (root.TryGetProperty("Theme", out var t) && t.ValueKind == JsonValueKind.String)
             {
                 theme = t.GetString();
+            }
+            if (root.TryGetProperty("CustomTheme", out var ct) && ct.ValueKind == JsonValueKind.String)
+            {
+                customTheme = ct.GetString();
             }
             DumpColors = root.TryGetProperty("DumpColors", out var d) && d.ValueKind == JsonValueKind.True;
             if (root.TryGetProperty("PanelOpacity", out var o))
@@ -182,6 +197,19 @@ internal static class Core
         Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= 0f ? " (the game's)" : "")} ({source}).");
         NoFades.Enabled = noFades;
         Log.Info($"Fade animations: {(noFades ? "off" : "the game's")} ({source}).");
+        // "Custom": the theme named in CustomTheme, usually one of the player's own.
+        if (string.Equals(theme, "Custom", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrWhiteSpace(customTheme))
+            {
+                Log.Warn($"UI theme Custom with no custom theme name ({source}); using Off.");
+                theme = "Off";
+            }
+            else
+            {
+                theme = customTheme;
+            }
+        }
         Themes.Select(theme, source);
         try
         {
