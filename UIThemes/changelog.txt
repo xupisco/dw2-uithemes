@@ -1,5 +1,11 @@
 UI Themes - changelog
 
+0.8.2 (2026-12-04)
+- Font: fixed a crash after selecting ships by dragging (Ctrl + drag) with
+  one of the mod's fonts. The game measures the selection's text on another
+  thread while it draws, and the font's glyph cache could break; glyphs are
+  now made one at a time.
+
 0.8.1 (2026-12-03)
 - System summary: the icons that open above a group ("15" ships) stay inside
   the panel; at times the game left them sticking out to one side.

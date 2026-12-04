@@ -46,6 +46,49 @@ internal static class FontSwap
             prefix: new HarmonyMethod(typeof(FontSwap), nameof(LoadPrefix)));
         h.Patch(AccessTools.Method(typeof(DistantWorlds.Types.FontManager), nameof(DistantWorlds.Types.FontManager.Initialize)),
             postfix: new HarmonyMethod(typeof(FontSwap), nameof(InitializePostfix)));
+        InstallGlyphLock(h);
+    }
+
+    /// <summary>
+    /// One glyph at a time. The game builds some text off the drawing thread (a selection made by dragging sets up
+    /// its action buttons and their tooltips on the thread pool, measuring text there), while the drawing thread
+    /// draws text. The game's own fonts are read-only bitmaps; a Stride dynamic font is not: each glyph looks up and
+    /// fills a per-font dictionary and moves its entry to the front of the shared cache list
+    /// (FontCacheManager.cachedCharacters, a LinkedList). Two threads doing it at once corrupt the list and the game
+    /// closes ("The LinkedList node does not belong to current LinkedList"). Stride's FontManager already locks its
+    /// own queue and FreeType, and calls nothing back here, so one lock around these two methods is enough.
+    /// </summary>
+    private static readonly object glyphLock = new();
+
+    private static void InstallGlyphLock(Harmony h)
+    {
+        var runtimeFont = AccessTools.TypeByName("Stride.Graphics.Font.RuntimeRasterizedSpriteFont");
+        var methods = new[] { AccessTools.Method(runtimeFont, "GetGlyph"), AccessTools.Method(runtimeFont, "PreGenerateGlyphs") };
+        if (runtimeFont == null || methods.Any(m => m == null))
+        {
+            Log.Warn("Font swap: Stride's dynamic font is not as expected; glyphs are not locked between threads.");
+            return;
+        }
+        foreach (var m in methods)
+        {
+            h.Patch(m, prefix: new HarmonyMethod(typeof(FontSwap), nameof(GlyphEnter)),
+                finalizer: new HarmonyMethod(typeof(FontSwap), nameof(GlyphExit)));
+        }
+    }
+
+    private static void GlyphEnter(out bool __state)
+    {
+        __state = false;
+        Monitor.Enter(glyphLock, ref __state);
+    }
+
+    private static Exception GlyphExit(Exception __exception, bool __state)
+    {
+        if (__state)
+        {
+            Monitor.Exit(glyphLock);
+        }
+        return __exception;
     }
 
     /// <summary>The fonts shipped in the mod's fonts folder (SIL Open Font License): option name, folder, file prefix.</summary>
