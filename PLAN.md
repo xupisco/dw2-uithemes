@@ -152,10 +152,16 @@ Atualizado em 2026-11-25.
 - [ ] Ícones do grupo aberto no painel do sistema dentro do painel (`SummaryIcons.cs`), sempre ligado. Publicado; falta ver no jogo quando o bug aparecer (às vezes) e conferir o log. Ver FINDINGS.
 - [ ] Sonda `elevation.flag` (`ElevationProbe.cs`) vai junto; destravar a inclinação da câmera ficou adiado.
 
+### 0.8.2 (2026-12-04)
+
+- [x] Paleta de tema (nove cores e dois ajustes), Basalt feito de paleta, `SelectionPanel.RowsBackColor`, editor refeito em volta da paleta (`tools\theme-editor.html` e `docs\index.html`, os mesmos nomes do antigo), Disable fade animations, fundos de painel que guardavam cópia da cor (o painel de economia) seguindo o tema, temas pessoais em `<jogo>\data\Themes\DW2UIThemes` com UI theme Custom, crash da fonte com Ctrl + arrastar. Versão, install (DLL 0.8.2.0), jogada uma vez, push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.1.8; manifestos e `hooks.json` instalados iguais aos do repositório (o launcher não gravou claims novas). (2026-12-04)
+- [ ] O tema Minimal do Leandro fica só local (pasta pessoal) por enquanto.
+- [ ] Ideias anotadas, não pedidas: `FaintBorderColor` usar o alpha da `border` (hoje `80` fixo); chave para a moldura vermelha fixa `#F00A0A` do grupo de localização no painel do personagem. O degradê dos botões ficou de lado (ver FINDINGS).
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
-- O `enum` do launcher aceita uma lista gerada na hora? Hoje cada tema novo precisa ser adicionado à mão em `options`. Para jogadores, isso significa que um tema próprio só entra pelo atalho (por sessão) ou pelo `options.json` sem o launcher.
+- O `enum` do launcher aceita uma lista gerada na hora? Respondido na 0.8.2 de outro jeito: reescrever o schema quebraria a assinatura (o launcher guarda o hash de cada arquivo), então o tema próprio entra por UI theme Custom + Custom theme, lido da pasta pessoal.
 - Quanto custa o `LiveRefresh` por quadro numa partida grande?
 
 ## Decisões
