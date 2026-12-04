@@ -146,6 +146,7 @@ internal static class Themes
         }
         Overrides.Use(current);
         Outlines.Use(current);
+        PanelOpacity.Use(current);
         LiveRefresh.Record(); // the game's own colors
         bool changed = false;
         if (current != null)
@@ -369,7 +370,7 @@ internal static class Themes
             {
                 string hex = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : null;
                 if (!Fields.ContainsKey(prop.Name) && !Overrides.IsKnown(prop.Name) && !Outlines.IsKnown(prop.Name)
-                    && prop.Name != BordersKey)
+                    && prop.Name != BordersKey && prop.Name != PanelOpacity.RowsBackKey)
                 {
                     WarnOnce($"{theme.File}: unknown color \"{prop.Name}\" ignored.");
                 }
@@ -381,6 +382,23 @@ internal static class Themes
                 {
                     theme.Colors[prop.Name] = hex;
                 }
+            }
+        }
+        // The palette fills in every color "colors" leaves out (before Borders, which it may give too).
+        if (root.TryGetProperty("palette", out var palette))
+        {
+            if (palette.ValueKind == JsonValueKind.Object)
+            {
+                int added = Palette.Expand(palette, theme.File, theme.Colors, WarnOnce);
+                string note = $"{theme.File}: {added} colors from the palette, {theme.Colors.Count - added} set by the theme.";
+                if (warned.Add(note))
+                {
+                    Log.Info(note); // Themes are re-read on every switch: each count once.
+                }
+            }
+            else
+            {
+                WarnOnce($"{theme.File}: \"palette\" must be an object; ignored.");
             }
         }
         if (theme.Colors.TryGetValue(BordersKey, out var borders))

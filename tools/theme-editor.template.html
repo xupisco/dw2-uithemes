@@ -92,7 +92,7 @@
   .item.sel { background: linear-gradient(var(--ButtonColorToggle), var(--ButtonColorToggleDark)); border-color: var(--ButtonColorToggleHover); color: #fff; }
   .item.hov, .item:not(.sel):hover { background: linear-gradient(var(--ButtonColorBrightLight), var(--ButtonColorBright)); color: var(--ForeColorHovered); border-color: var(--BorderColor); }
   .skill { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; margin: 4px 6px; font-size: 12px; }
-  .skill .track { height: 12px; background: var(--BackColorDarkHalfTransparent); }
+  .skill .track { height: 12px; background: var(--AccentColorVeryDark); }
   .skill .fill { height: 100%; width: 62%; background: var(--AccentColor); }
   .btns { display: grid; gap: 4px; margin: 8px 6px 8px; }
   .bigbtn { padding: 6px; text-align: center; background: var(--ButtonColor); color: var(--ButtonColorText); border: 1px solid var(--BorderColor); }
@@ -124,11 +124,141 @@
   .tb.tog:hover { background: var(--ButtonColorToggleHover); color: var(--ButtonImageTintColorToggledHover); }
   .tb.mode { background: linear-gradient(var(--AccentColorMid), var(--AccentColorDark)); color: #fff; }
   .legend { color: var(--muted); font-size: 11.5px; margin-top: 4px; text-align: right; }
+  /* Selected object window: picture, name box, rows. */
+  .selwin { width: 300px; border: 1px solid var(--SelectionPanel_FrameColor); background: var(--BackColorLightTransparent); font-size: 12px; }
+  .selwin .pic { position: relative; height: 92px; background: radial-gradient(40px 40px at 70% 55%, #6b8fb3 0%, #2b4058 60%, transparent 62%), #05060a; }
+  .selwin .lbl { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; background: var(--TextBackgroundLegibilityColor); color: var(--ForeColor); }
+  .selwin .rows { background: var(--SelectionPanel_RowsBackColor); padding: 2px 0 4px; }
+  .selwin .r { display: flex; justify-content: space-between; padding: 2px 8px; color: var(--ForeColor); }
+  .selwin .r.first { background: var(--DarkColor); }
+  .selwin .r.alt { background: var(--SelectionPanel_SectionBackColor); }
+  .selwin .r span:last-child { color: var(--ForeColorDark); }
+
+  /* Palette */
+  details.palette { border-color: #5a4a42; }
+  .row select { padding: 3px 4px; }
+  .row.role .name { font-weight: 600; font-family: system-ui, "Segoe UI", sans-serif; font-size: 13px; }
+  .counter { color: var(--muted); }
+  .counter b { color: var(--hi); font-weight: 600; }
+  .row .auto .rule { font-family: ui-monospace, Consolas, monospace; }
+  .row.planned .name::after { content: " (planned)"; color: var(--hi); font-family: system-ui, sans-serif; }
+  .row.flashsrc { animation: flash 1.4s ease-out; }
+  /* Name on its own line, the controls under it (long names and rule labels squeezed the name into a column). */
+  .row { grid-template-columns: 1fr; gap: 4px; }
+  .row .name { word-break: normal; overflow-wrap: anywhere; }
+  .row .edit { flex-wrap: wrap; justify-content: flex-end; }
+  .row .auto { margin-right: auto; }
+  .out .fmt label { margin-right: 10px; }
 
   .out { margin: 0 16px 24px; display: grid; gap: 8px; }
   .out textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 8px; }
   .out .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .toast { color: var(--hi); }
+  /* Game-like preview: laid out at the game's size (1180 px wide) and zoomed to fit the column. */
+  .space { min-height: 0; padding: 10px; }
+  .g { width: 1180px; font-family: Lato, "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+  .g .tb { width: 36px; height: 30px; display: inline-grid; place-items: center; background: var(--ButtonColor); color: var(--ButtonImageTintColor); font-size: 15px; }
+  .g .tb:hover { background: var(--ButtonColorHover); color: var(--ButtonImageTintColorHover); }
+  .g .tb.tog { background: linear-gradient(var(--ButtonColorToggle), var(--ButtonColorToggleDark)); color: var(--ButtonImageTintColorToggled); }
+  .g .tb.tog:hover { background: var(--ButtonColorToggleHover); color: var(--ButtonImageTintColorToggledHover); }
+  .g .tb.mode { background: linear-gradient(var(--AccentColor), color-mix(in srgb, var(--AccentColor) 60%, #000)); color: #fff; }
+  .g .tb.dis { background: var(--ButtonColorDisabled); color: var(--ButtonImageTintColorDisabled, #ffffff20); }
+  .g-top { display: flex; gap: 34px; align-items: center; justify-content: flex-end; height: 36px; padding: 0 16px; margin-left: 520px;
+    background: var(--MainViewHeaderBackColor); color: var(--ForeColor); font-size: 16px; }
+  .g-top .money { color: #fff; } .g-top .money i { color: #e06060; font-style: normal; font-size: 13px; }
+  .g-top .date { color: #fff; font-weight: 600; }
+  .g-time { position: relative; display: flex; gap: 30px; justify-content: flex-end; padding: 2px 20px 6px; }
+  .g-time .tb { color: var(--ButtonImageTintColor); }
+  .g-timebar { position: absolute; right: 20px; bottom: 2px; width: 160px; height: 2px; background: var(--AccentColorMainViewBright); }
+  .g-cols { display: grid; grid-template-columns: 500px 400px 1fr; gap: 14px; align-items: start; }
+  .g-left { margin-top: -78px; }
+  .g-sectabs { display: flex; gap: 1px; background: var(--EmpireSectionList_ForeColor); border: 1px solid var(--BorderColor); }
+  .g-sectabs .st { flex: 1; height: 46px; display: grid; place-items: center; font-size: 22px; background: var(--ButtonColor); color: var(--ButtonImageTintColor); }
+  .g-sectabs .st:hover { background: var(--ButtonColorHover); }
+  .g-sectabs .st.on { background: linear-gradient(var(--AccentColor), color-mix(in srgb, var(--AccentColor) 60%, #000)); color: var(--ButtonImageTintColorToggled); }
+  .g-pin { position: relative; height: 22px; }
+  .g-pin::before { content: ""; position: absolute; left: 125px; top: 0; height: 18px; width: 1px; background: var(--AccentColor); }
+  .g-pin::after { content: ""; position: absolute; left: 122px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--AccentColor); }
+  .g .ptitle { height: 26px; font-size: 19px; }
+  .g .ptitle .q { position: absolute; right: 8px; z-index: 1; font-size: 15px; color: var(--HeaderForeColor); }
+  .g-sum { margin: 8px 6px; display: grid; border: 1px solid var(--TableFrameColor); font-size: 14px; }
+  .g-sum div { display: grid; grid-template-columns: 1fr 70px 1fr 70px; }
+  .g-sum span, .g-sum b { padding: 2px 6px; border: 1px solid var(--TableFrameColor); font-weight: 400; }
+  .g-sum span { text-align: right; } .g-sum b { text-align: center; }
+  .g .ptabs { margin: 0; border: none; gap: 2px; padding: 0 2px; }
+  .g .ptab { height: 30px; display: grid; place-items: center; font-size: 18px; border: 1px solid var(--SectionHeaderPanel_OutlineColor); border-right-width: 1px; }
+  .g .section { font-size: 16px; margin: 8px 0 4px; }
+  .g .section .bar { height: 12px; }
+  .g .section .bar, .g .section .dot { background: var(--AccentColor); }
+  .g .filter { margin: 0; height: 34px; font-size: 15px; background: #161616; }
+  .g .filter .lbl { background: #3a3a3a; }
+  .g .filter .lbl { height: 34px; display: flex; align-items: center; padding: 0 30px 0 18px; font-size: 16px; }
+  .g .list { margin: 8px 10px; gap: 6px; }
+  .g .item { display: flex; gap: 10px; align-items: center; padding: 4px 8px; font-size: 16px; border: 1px solid #ffffff14; background: linear-gradient(#2a2a2a, #1e1e1e); }
+  .g .item.sel { background: linear-gradient(var(--AccentColorDark), color-mix(in srgb, var(--AccentColorDark) 70%, #000)); border-color: var(--AccentColor); color: #fff; }
+  .g .item.hov, .g .item:not(.sel):hover { background: linear-gradient(var(--AccentColor), color-mix(in srgb, var(--AccentColor) 60%, #000)); border-color: color-mix(in srgb, var(--AccentColor) 70%, #fff); color: var(--ForeColorHovered); }
+  .g .item small { font-size: 14px; } .g .item .role { display: inline; color: inherit; }
+  .g .item .face { width: 34px; height: 40px; flex: none; background: radial-gradient(10px 11px at 50% 34%, #b9a48f 60%, transparent 63%), linear-gradient(transparent 55%, #4a5560 56%); }
+  .selwin { width: auto; margin-top: 10px; font-size: 15px; }
+  .selwin .pic { height: 78px; background: linear-gradient(#9fb2c4, #c9d2d8 40%, #7c8f6c 55%, #3f5236 100%); }
+  .selwin .nm { position: absolute; left: 34px; top: 4px; color: #fff; font-size: 18px; text-shadow: 0 1px 2px #000; }
+  .selwin .lbl { left: 28px; bottom: 22px; font-size: 15px; }
+  .selwin .lbl.q2 { bottom: 2px; font-size: 12px; padding: 0 4px; }
+  .selwin .arr { position: absolute; top: 26px; font-size: 30px; color: #fff; } .selwin .arr.l { left: 6px; } .selwin .arr.r { right: 8px; }
+  .selwin .r { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; padding: 4px 8px; }
+  .selwin .r span:last-child { color: inherit; } .selwin .r .k { text-align: right; }
+  .g-actions { display: flex; gap: 2px; padding: 3px 0; background: var(--BackColor); }
+  .g-actions .tb { flex: 1; height: 34px; }
+  .g-char .ptitle { height: 40px; font-size: 20px; }
+  .g-portrait { height: 210px; margin: 0 2px; background: linear-gradient(#5d7380, #aab7a0 50%, #6e7c5a 70%, #2d3a2a); position: relative; }
+  .g-portrait .person { position: absolute; left: 110px; bottom: 0; width: 120px; height: 190px; border-radius: 60px 60px 0 0;
+    background: radial-gradient(26px 30px at 50% 20%, #c9a98c 60%, transparent 63%), linear-gradient(transparent 32%, #5b4b3a 33%); }
+  .g-who { display: flex; align-items: center; gap: 6px; padding: 6px 8px 4px; font-size: 16px; }
+  .g-who div { flex: 1; } .g-who small { display: block; font-size: 14px; } .g-who b { font-size: 17px; }
+  .g-who .bigbtn { padding: 5px 10px; }
+  .g-line { padding: 6px 8px; font-size: 15px; border-top: 1px solid var(--FaintBorderColor); }
+  .g .skills { height: 26px; font-size: 17px; margin: 6px 0; background: rgba(0,0,0,.3); color: var(--AccentColor); }
+  .g .skills::before, .g .skills::after { width: 80px; }
+  .g .skills::before { left: calc(50% - 170px); } .g .skills::after { right: calc(50% - 170px); }
+  .g-kv { margin: 0 8px; font-size: 14px; display: grid; gap: 2px; }
+  .g-kv div { display: grid; grid-template-columns: 1fr 60px 150px; gap: 8px; padding: 2px 6px; }
+  .g-kv div:nth-child(odd) { background: var(--DarkColor); }
+  .g-kv span:first-child { text-align: right; } .g-kv .neg { color: #e06060; font-weight: 400; } .g-kv .pos { color: #80d080; font-weight: 400; }
+  .g-kv .skill { display: flex; gap: 6px; align-items: center; margin: 0; }
+  .g-kv .track { display: block; width: 100px; height: 12px; background: var(--AccentColorVeryDark); }
+  .g-kv .fill { display: block; height: 100%; width: 30%; background: var(--AccentColorDark); }
+  .g-loc { margin: 0 8px; padding: 6px; display: grid; gap: 6px; border: 1px solid var(--FaintBorderColor); }
+  .g .bigbtn { padding: 9px; font-size: 15px; }
+  .g .dd2 { position: relative; } .g .dd2 i { position: absolute; right: 12px; font-style: normal; color: var(--ButtonColorDropDownSelector); }
+  .g .dd2:hover i { color: var(--ButtonColorDropDownSelectorHover); }
+  .g-events { margin: 0 8px 8px; font-size: 14px; }
+  .g-events div { padding: 0 6px; } .g-events div:nth-child(odd) { background: var(--BackColorLightTransparentMore); }
+  .g-right { display: grid; gap: 10px; justify-items: end; }
+  .g-strip { display: flex; gap: 1px; background: var(--AngledButtonStrip_ForeColor); }
+  .g-strip .tb { height: 34px; width: 42px; }
+  .g-strip .tb, .g-msgbtns .tb { border: 1px solid var(--Borders); }
+  .g-msgbtns .tb.tog { background: linear-gradient(var(--AccentColor), color-mix(in srgb, var(--AccentColor) 60%, #000)); color: var(--ButtonImageTintColorToggled); }
+  .g-msgbtns { display: flex; gap: 2px; } .g-msgbtns .tb { width: 40px; height: 34px; }
+  .g-msghead { font-size: 15px; color: var(--ForeColor); } .g-msghead i { font-style: normal; color: var(--ButtonColorDropDownSelector); }
+  .g-msgs { width: 100%; font-size: 13.5px; }
+  .g-msgs > div:not(.g-msgtitle):not(.edge) { padding: 1px 6px; } .g-msgs > div:nth-child(odd):not(.g-msgtitle) { background: var(--BackColorLightTransparentMore); }
+  .g-msgtitle { display: flex; justify-content: space-between; padding: 3px 6px; background: var(--ButtonColor); }
+  .g-msgtitle i { font-style: normal; color: var(--ButtonColorDropDownSelector); }
+  .g .popup { width: 200px; font-size: 14px; justify-self: start; }
+  .g .tip { width: 100%; font-size: 13.5px; }
+  .g .hinfo { justify-self: start; }
+  .g .toolbar .tb { width: 34px; height: 30px; }
+  /* System summary: fixed game colors (the theme does not reach it). */
+  .g-sys { width: 560px; margin: 14px auto 0; background: rgba(16,16,16,.92); border: 1px solid #2a2a2a; color: #dcdcdc; cursor: help; }
+  .g-sysicons { display: flex; gap: 22px; justify-content: center; align-items: center; height: 38px; font-size: 15px; }
+  .g-sysicons .ic { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid #c8b880; color: #c8b880; }
+  .g-systitle { text-align: center; padding: 3px 0; background: rgba(40,40,40,.85); font-size: 17px; }
+  .g-planets { display: flex; gap: 10px; align-items: center; justify-content: center; height: 54px; }
+  .g-planets i { width: var(--s, 26px); height: var(--s, 26px); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4 0, var(--c) 45%, #000 110%); }
+  /* Panel toggles above the preview. */
+  .panels { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .panels label { white-space: nowrap; cursor: pointer; }
+  .g [data-panel].off { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -141,6 +271,7 @@
   <button class="primary" id="copyJson">Copy JSON</button>
   <button id="shareGitHub" title="Open a new issue on GitHub with this theme, to suggest it for the mod (needs a GitHub account)">Share on GitHub</button>
   <button id="resetAll">Reset to preset</button>
+  <span class="counter" id="counter"></span>
   <span class="toast" id="toast"></span>
 </header>
 
@@ -148,69 +279,137 @@
   <section class="controls" id="controls" aria-label="Colors"></section>
 
   <section class="preview" aria-label="Preview">
-    <p class="note">Rough preview of the game's interface. Click an element to see the fields that color it. Hover to see the hover states.</p>
-    <div class="space">
-      <div class="mock">
-        <div class="topbar" data-f="MainViewHeaderBackColor ForeColor">
-          <span>63% · 2,069M · $6,920 (+2)</span>
-          <span class="play" data-f="AccentColorMainViewBright">▷</span>
+    <p class="note">Preview laid out like the game (from screenshots). Click an element to see the fields that color it and the palette colors they come from. Hover to see the hover states.</p>
+    <div class="note panels" id="panelToggles"></div>
+    <div class="space" id="space">
+      <div class="mock g" id="mock">
+        <!-- Top bar -->
+        <div class="g-top" data-f="MainViewHeaderBackColor ForeColor">
+          <span>◍</span><span>⛭ 47%</span><span>▣ 1 · ⚇ 3,202M</span><span class="money">$ 73,793 <i>(-2,426)</i></span><span class="date">2762.12.04 (x½)</span>
         </div>
-        <div class="layout">
-          <div>
-            <div class="tabs" data-f="ButtonColor ButtonColorHover ButtonColorText ButtonColorToggle ButtonColorToggleHover">
-              <div class="tab">⚑</div><div class="tab">☺</div><div class="tab on">◎</div><div class="tab">⚒</div><div class="tab">⚗</div><div class="tab">▦</div>
+        <div class="g-time" data-f="ButtonColor ButtonImageTintColor AccentColorMainViewBright">
+          <span class="tb">◀◀</span><span class="tb">❚❚</span><span class="tb">▶▶</span>
+          <div class="g-timebar" data-f="AccentColorMainViewBright"></div>
+        </div>
+
+        <div class="g-cols">
+          <!-- Left: section panel and selected object window -->
+          <div class="g-left">
+            <div class="g-sectabs" data-f="ButtonColor ButtonColorHover AccentColor ButtonImageTintColor EmpireSectionList.ForeColor">
+              <span class="st">◉</span><span class="st">⚑</span><span class="st on">☺</span><span class="st">◐</span><span class="st">◎</span><span class="st">⚒</span><span class="st">⚲</span><span class="st">⚗</span><span class="st">⋀</span><span class="st">▦</span>
             </div>
+            <div class="g-pin" data-f="AccentColor"></div>
             <div class="panel" data-f="BackColorLightTransparent BorderColor OverlayTintColor">
               <div class="edge"></div>
-              <div class="ptitle" data-f="HeaderBackColor HeaderForeColor HeaderDecorationColor"><span>EXPLORATION</span></div>
-              <table class="stats" data-f="FaintBorderColor ForeColor">
-                <tr><td>Fully Explored Systems</td><td>0</td></tr>
-                <tr><td>Partially Explored Systems</td><td>1</td></tr>
-                <tr><td>Unknown Systems</td><td>706</td></tr>
-              </table>
-              <div class="ptabs" data-f="ButtonColor ButtonColorToggle AccentColorMid">
-                <div class="ptab on">◎</div><div class="ptab">◌</div><div class="ptab">⌕</div><div class="ptab">✕</div>
+              <div class="ptitle" data-f="HeaderBackColor HeaderForeColor HeaderDecorationColor"><span>PERSONAGENS</span><b class="q">?</b></div>
+              <div class="g-sum" data-f="TableFrameColor ForeColor">
+                <div><span>Almirantes</span><b>1</b><span>Generais</span><b>1</b></div>
+                <div><span>Embaixadores</span><b>1</b><span>Cientistas</span><b>1</b></div>
+                <div><span>Espiões - Contra-Inteligência</span><b>0</b><span>Espiões - Missões</span><b>2</b></div>
               </div>
-              <div class="section" data-f="AccentColorMid ForeColor"><span class="bar"></span><span class="dot"></span>EXPLORATION SHIPS (2)<span class="dot"></span><span class="bar"></span></div>
-              <div class="filter" data-f="ButtonColor ForeColorDark ButtonColorDropDownSelector ButtonColorDropDownSelectorHover">
-                <span class="lbl">FILTER</span><span class="dd">Name<i>▼</i></span><span class="dd">All Ships<i>▼</i></span>
+              <div class="ptabs" data-f="ButtonColor ButtonColorToggle SectionHeaderPanel.OutlineColor">
+                <div class="ptab on">☺</div><div class="ptab">⛉</div><div class="ptab">⚚</div>
+              </div>
+              <div class="section" data-f="AccentColor ForeColor"><span class="bar"></span><span class="dot"></span>PERSONAGENS (5)<span class="dot"></span><span class="bar"></span></div>
+              <div class="filter" data-f="ForeColor ForeColorDark ButtonColorDropDownSelector ButtonColorDropDownSelectorHover">
+                <span class="lbl">FILTRO</span><span class="dd">Função<i>▼</i></span><span class="dd">Não Espiões<i>▼</i></span>
               </div>
               <div class="list">
-                <div class="item sel" data-f="ButtonColorToggle ButtonColorToggleHover">Enchanted Solace<small>Survey HX929 (selected)</small></div>
-                <div class="item hov" data-f="ButtonColorBright ForeColorHovered BorderColor">Silicon<small>797 (hover)</small></div>
-                <div class="item" data-f="ForeColor ForeColorDark">Swift Evasion<small>(No mission)</small></div>
+                <div class="item" data-fixed="List rows: their own dark gray, no theme field changed them (text: ForeColor, ForeColorDark)"><span class="face"></span><div>Luc Marteri <small class="role">(Primeiro-Ministro)</small><small>Aguardando em Mooca</small></div></div>
+                <div class="item hov" data-f="AccentColor ForeColorHovered"><span class="face"></span><div>Keryn Trebulo <small class="role">(Embaixador)</small><small>Aguardando em Mooca (hover)</small></div></div>
+                <div class="item" data-fixed="List rows: their own dark gray, no theme field changed them (text: ForeColor, ForeColorDark)"><span class="face"></span><div>Kasto Walkin <small class="role">(Almirante)</small><small>Comandando Test Dummies</small></div></div>
+                <div class="item sel" data-f="AccentColorDark AccentColor"><span class="face"></span><div>Than Hassari <small class="role">(General)</small><small>Aguardando em Mooca (selected)</small></div></div>
+                <div class="item" data-fixed="List rows: their own dark gray, no theme field changed them (text: ForeColor, ForeColorDark)"><span class="face"></span><div>Cobi Xanaria <small class="role">(Cientista)</small><small>Pesquisando em Danuur Station</small></div></div>
               </div>
-              <div class="skill" data-f="AccentColor BackColorDarkHalfTransparent"><span>Industrial Research +4%</span><div class="track"><div class="fill"></div></div></div>
-              <div class="btns">
-                <div class="bigbtn" data-f="ButtonColor ButtonColorText BorderColor">Transfer to new location</div>
-                <div class="bigbtn hov" data-f="ButtonColorHover ButtonColorTextHover">Button (hover)</div>
-                <div class="bigbtn dis" data-f="ButtonColorDisabled ButtonColorTextDisabled">Button (disabled)</div>
+            </div>
+
+            <div class="selwin" data-f="SelectionPanel.FrameColor BackColorLightTransparent">
+              <div class="pic">
+                <span class="nm" data-f="ForeColor">★ Mooca</span>
+                <span class="lbl" data-f="TextBackgroundLegibilityColor ForeColor">Planeta Continental</span>
+                <span class="lbl q2" data-f="TextBackgroundLegibilityColor ForeColor">Qualidade 88%, Diâmetro 4395</span>
+                <span class="arr l">‹</span><span class="arr r">›</span>
+              </div>
+              <div class="rows" data-f="SelectionPanel.RowsBackColor">
+                <div class="r first" data-f="DarkColor ForeColor"><span>☻ 72%</span><span>$⊗ 33%</span><span>$ 56K em 20% = 10K</span><span>☺ 4</span></div>
+                <div class="r alt" data-f="SelectionPanel.SectionBackColor ForeColor"><span class="k">POPULAÇÃO</span><span>Human</span><span>3202M</span><span>+3.9%</span></div>
+                <div class="r" data-f="SelectionPanel.RowsBackColor ForeColor"><span class="k">RECURSOS</span><span>31% · 17% · 6% · 56% · 53%</span></div>
+                <div class="r alt" data-f="SelectionPanel.SectionBackColor ForeColor"><span class="k">INSTALAÇÕES</span><span>⚑</span></div>
+                <div class="r" data-f="SelectionPanel.RowsBackColor ForeColor"><span class="k">TROPAS</span><span>♟ ♟ ♟ ♟ ♟ ✉ x 1</span></div>
+                <div class="r alt" data-f="SelectionPanel.SectionBackColor ForeColor"><span class="k">OBRAS</span><span>◉</span><span>Escassez: 1</span></div>
+                <div class="r" data-f="SelectionPanel.RowsBackColor ForeColor"><span>11 Bônus de Localização</span><span>13 Bônus do Império</span></div>
+              </div>
+              <div class="g-actions" data-f="ButtonColor ButtonColorHover ButtonImageTintColor ButtonColorDisabled">
+                <span class="tb">%</span><span class="tb">%</span><span class="tb dis" title="disabled">⊗</span><span class="tb">⁘</span><span class="tb">⚲</span><span class="tb tog">⚙</span><span class="tb">▣</span>
               </div>
             </div>
           </div>
-          <div class="right">
-            <div class="dialog" data-f="DialogBackColor BorderColor">
-              <div class="dtitle" data-f="HeaderBackColor HeaderForeColor">PRIME MINISTER OBIDAR OBARRIA</div>
-              <div class="skills" data-f="SectionHeaderBackgroundColor AccentColorLight HeaderDecorationColor">SKILLS</div>
-              <div style="padding: 0 8px 8px; font-size: 12px;">Waiting at Goma</div>
+
+          <!-- Middle: a character window -->
+          <div class="dialog g-char" data-f="DialogBackColor BorderColor">
+            <div class="ptitle" data-f="HeaderBackColor HeaderForeColor HeaderDecorationColor"><span>GENERAL THAN HASSARI</span><b class="q">x</b></div>
+            <div class="g-portrait"><span class="person"></span></div>
+            <div class="g-who" data-f="ForeColor ForeColorDark">
+              <div><small>General</small><b>Than Hassari</b></div>
+              <span class="bigbtn" data-f="ButtonColor ButtonColorText BorderColor">Dispensar</span><span class="tb" data-f="ButtonColor ButtonImageTintColor">⟳</span>
             </div>
-            <div class="floaters">
-              <div class="popup" data-f="PopupListBackColor PopupListBorderColor PopupListCurrentItemColor PopupListCurrentItemTextColor PopupListHighlightColor">
-                <div>Name</div><div class="cur">Construction Speed</div><div class="hl">Mission (hover)</div><div>Location</div>
-              </div>
-              <div class="tip" data-f="UserInterfaceController.HoverTipBackColorDefault UserInterfaceController.HoverTipTitleColorDefault UserInterfaceController.HoverTipTextColorDefault">
-                <b>Carbonite</b>Carbonite is a super-strong carbon compound used in components that need strength and heat resistance.
-              </div>
-              <div class="hinfo" data-f="HoverInfoBackColor HoverInfoBorderColor">
-                <div class="h">Goma · Continental Planet</div><div>Construction Yards 1</div><div>Build Speed 2.02/sec</div>
-              </div>
+            <div class="g-line" data-f="ForeColor">Aguardando em Mooca</div>
+            <div class="skills" data-f="AccentColor HeaderDecorationColor">HABILIDADES</div>
+            <div class="g-kv" data-f="DarkColor ForeColor">
+              <div><span>Taxa de Recrutamento de Tropas</span><b class="neg">-10%</b><span>(da Característica)</span></div>
+              <div><span>Economia Manut. Tropas</span><b class="pos">+5%</b><span class="skill" data-f="AccentColorDark AccentColorVeryDark"><span class="track"><span class="fill"></span></span> 0%</span></div>
             </div>
-            <div class="toolbar" data-f="ButtonColor ButtonColorHover ButtonColorToggle ButtonColorToggleHover AccentColorMid AccentColorDark ButtonImageTintColorHover">
-              <div class="r"><div class="tb">⊞</div><div class="tb">⚑</div><div class="tb tog">◯</div><div class="tb tog">△</div><div class="tb">＋</div><div class="tb">－</div></div>
-              <div class="r"><div class="tb">⋯</div><div class="tb tog">▲</div><div class="tb">◌</div><div class="tb mode">⛉</div><div class="tb">✕</div><div class="tb">◎</div></div>
-              <div class="legend">on = ButtonColorToggle · active mode = AccentColorMid → Dark</div>
+            <div class="skills" data-f="AccentColor HeaderDecorationColor">CARACTERÍSTICAS</div>
+            <div class="g-line" data-f="ForeColor">Recrutador Ruim, Bom Logístico Terrestre</div>
+            <div class="skills" data-f="AccentColor HeaderDecorationColor">LOCALIZAÇÃO</div>
+            <div class="g-loc" data-f="BorderColor">
+              <div class="bigbtn dd2" data-f="ButtonColor ButtonColorText ButtonColorDropDownSelector">Mooca<i>▼</i></div>
+              <div class="bigbtn hov" data-f="ButtonColorHover ButtonColorTextHover">Transferir para novo local (hover)</div>
+              <div class="bigbtn dis" data-f="ButtonColorDisabled ButtonColorTextDisabled">Botão desabilitado</div>
+            </div>
+            <div class="skills" data-f="AccentColor HeaderDecorationColor">EVENTOS</div>
+            <div class="g-events" data-f="BackColorLightTransparentMore ForeColor">
+              <div>2762.11.11 Nave Civil Modernizada em Mooca</div><div>2762.10.18 Nave Civil Modernizada em Mooca</div>
+              <div>2762.09.25 Nave Civil Modernizada em Mooca</div><div>2762.07.19 Avanço em Pesquisa em Armas de Bombardeio</div>
+              <div>2762.06.25 Construção de Naves Civis em Mooca</div>
             </div>
           </div>
+
+          <!-- Right: game buttons, messages, floaters, map buttons -->
+          <div class="g-right">
+            <div class="g-strip" data-f="ButtonColor Borders ButtonImageTintColor AngledButtonStrip.ForeColor">
+              <span class="tb">☊</span><span class="tb">⚇</span><span class="tb">?</span><span class="tb">⌃</span>
+            </div>
+            <div class="g-msgbtns" data-f="ButtonColor AccentColor Borders ButtonImageTintColor ButtonImageTintColorToggled">
+              <span class="tb tog">✉</span><span class="tb">✉</span><span class="tb">ϟ</span><span class="tb">◎</span><span class="tb">ⓘ</span>
+            </div>
+            <div class="g-msghead" data-f="ForeColor ButtonColorDropDownSelector">Mensagens 61/69 <i>▼</i></div>
+            <div class="panel g-msgs" data-f="BackColorLightTransparent BackColorLightTransparentMore Borders">
+              <div class="g-msgtitle" data-f="ButtonColor ForeColor ButtonColorDropDownSelector">Exibindo Todas as Mensagens <i>▼</i></div>
+              <div>2762.10.27 Construção Concluída</div><div>2762.10.24 Missão Concluída</div><div>2762.10.06 Descoberta em Mindara 1</div>
+              <div>2762.09.26 Descoberta em JP393</div><div>2762.08.14 Construção Concluída</div><div>2762.07.19 Contrato Concluído</div>
+            </div>
+            <div class="popup" data-f="PopupListBackColor PopupListBorderColor PopupListCurrentItemColor PopupListCurrentItemTextColor PopupListHighlightColor">
+              <div class="cur">Não Espiões</div><div>Todos</div><div class="hl">Líder (hover)</div><div>Embaixador</div><div>Almirante</div>
+            </div>
+            <div class="tip" data-f="UserInterfaceController.HoverTipBackColorDefault UserInterfaceController.HoverTipTitleColorDefault UserInterfaceController.HoverTipTextColorDefault">
+              <b>Receita e Arrecadação de Impostos: 56K em 20% = 10K</b>Colônias custam dinheiro para serem mantidas. À medida que crescem, sua receita de impostos ultrapassará os custos de suporte.
+            </div>
+            <div class="hinfo" data-f="HoverInfoBackColor HoverInfoBorderColor">
+              <div class="h">Goma · Planeta Continental</div><div>Estaleiros 1</div><div>Velocidade 2.02/s</div>
+            </div>
+            <div class="toolbar" data-f="ButtonColor ButtonColorHover ButtonColorToggle ButtonColorToggleHover AccentColor ButtonImageTintColorHover MapOverlayButtons.DarkColor">
+              <div class="r"><div class="tb">▦</div><div class="tb">⚑</div><div class="tb">☼</div><div class="tb tog">⚇</div><div class="tb tog">◬</div><div class="tb">＋</div><div class="tb">－</div></div>
+              <div class="r"><div class="tb">⁂</div><div class="tb">≈</div><div class="tb">◌</div><div class="tb">⛶</div><div class="tb mode">⛉</div><div class="tb mode">◇</div><div class="tb">◎</div></div>
+              <div class="legend">on = ButtonColorToggle · active mode = AccentColor</div>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom center: the system summary (SystemSummary). Its colors did not follow any color test: fixed. -->
+        <div class="g-sys" data-fixed="System summary (bottom center): the game's own fixed colors, the theme does not change it yet">
+          <div class="g-sysicons"><span class="ic">⛉</span><span class="ic">⚔</span><span>16 ⬢</span><span>♜</span><span>15 ▲</span><span>29 ⬭</span><span>4 ⬭</span></div>
+          <div class="g-systitle">Sistema Danuur</div>
+          <div class="g-planets"><i style="--c:#a33;--s:34px"></i><i style="--c:#7f93a3"></i><i style="--c:#888;--s:16px"></i><i style="--c:#777;--s:8px"></i><i style="--c:#777;--s:8px"></i><i style="--c:#4c8bb0"></i><i style="--c:#6f8f9a"></i><i style="--c:#888;--s:18px"></i><i style="--c:#d8c8b0"></i><i style="--c:#b98a5a;--s:36px"></i><i style="--c:#d8c0a8;--s:18px"></i><i style="--c:#a8784a;--s:36px"></i><i style="--c:#7a6a6a;--s:14px"></i><i style="--c:#9ab4bc"></i></div>
         </div>
       </div>
     </div>
@@ -218,9 +417,13 @@
 </main>
 
 <section class="out" aria-label="JSON">
-  <div class="actions">
+  <div class="actions fmt">
     <strong>Theme JSON</strong>
-    <label><input type="checkbox" id="onlyChanged" checked> only fields that differ from Eclipse (the 24 color scheme fields are always included)</label>
+    <label><input type="radio" name="fmt" value="palette" checked> Palette + overrides (proposal: the mod does not read "palette" yet)</label>
+    <label><input type="radio" name="fmt" value="expanded"> Expanded colors (works with the mod now)</label>
+  </div>
+  <div class="actions">
+    <label><input type="checkbox" id="onlyChanged" checked> expanded: only fields that differ from Eclipse (the 24 color scheme fields are always included)</label>
     <label><input type="checkbox" id="opaqueTooltips"> fully opaque tooltips (the game draws them with the panel's opacity)</label>
   </div>
   <textarea id="json" spellcheck="false"></textarea>
@@ -247,12 +450,12 @@ const GROUPS = [
     ["BackColor", "Main background, dividers between tabs"],
     ["BackColorLightTransparent", "Panel background (alpha F0)"],
     ["BackColorLightTransparentLess", "More transparent variant (alpha E0)"],
-    ["BackColorLightTransparentMore", "More opaque variant (alpha F8)"],
+    ["BackColorLightTransparentMore", "More opaque variant (alpha F8); probably the striped rows of the message log and of the events list"],
     ["DialogBackColor", "Window and dialog background"],
     ["MainViewHeaderBackColor", "Resource bar at the top"],
-    ["SectionHeaderBackgroundColor", "Section bars in windows (SKILLS, TRAITS)"],
-    ["DarkColor", "Filter strip and dark backgrounds"],
-    ["BackColorDarkHalfTransparent", "Progress bar track"],
+    ["SectionHeaderBackgroundColor", "Not seen in the windows tested: their section bars (SKILLS, TRAITS) have no background of their own"],
+    ["DarkColor", "First row of the selected object window; striped rows of the tables in windows (character skills)"],
+    ["BackColorDarkHalfTransparent", "Not seen yet in the screens tested"],
   ]],
   ["Header", [
     ["HeaderBackColor", "Title background of panels and windows"],
@@ -260,21 +463,21 @@ const GROUPS = [
     ["HeaderDecorationColor", "Decorative stripes in the title"],
   ]],
   ["Accent", [
-    ["AccentColor", "Progress bars; base for the shades below"],
+    ["AccentColor", "Active section tab (top left) and the line under it, message buttons turned on, active mode buttons, hovered list item, section bars (CHARACTERS (5)), section titles in windows (SKILLS); base for the shades below"],
     ["AccentColorLight", "Section bar text, light highlights"],
-    ["AccentColorMid", "Section bars, tab underline, top of active mode buttons", 0.7],
-    ["AccentColorDark", "Bottom of active mode buttons", 0.5],
-    ["AccentColorMidDark", "Dark accent shade", 0.25],
-    ["AccentColorVeryDark", "Darkest accent shade", 0.125],
+    ["AccentColorMid", "Not seen in the screens tested"],
+    ["AccentColorDark", "Selected list item; progress bars in windows (skill levels)"],
+    ["AccentColorMidDark", "Dark accent shade"],
+    ["AccentColorVeryDark", "Track behind the progress bars"],
     ["AccentColorMainView", "Main view highlights"],
     ["AccentColorMainViewBright", "Play / time bar"],
   ]],
   ["Buttons", [
-    ["ButtonColor", "Normal button and tab, list rows"],
+    ["ButtonColor", "Buttons, section tabs, dropdowns, time controls (not the list rows: they keep their own gray)"],
     ["ButtonColorHover", "Button on hover"],
     ["ButtonColorBright", "List row on hover"],
     ["ButtonColorDisabled", "Disabled button"],
-    ["ButtonColorToggle", "Button turned on, active tab, selected item"],
+    ["ButtonColorToggle", "Map buttons turned on (bottom right), active sub-tab, message filters turned on"],
     ["ButtonColorToggleHover", "Button turned on, on hover; border of the selected item"],
     ["ButtonColorText", "Button text"],
     ["ButtonColorTextHover", "Button text on hover"],
@@ -301,25 +504,49 @@ const GROUPS = [
     ["UserInterfaceController.HoverTipBackColorDefault", "Tooltip background (except in the selected object window)"],
     ["UserInterfaceController.HoverTipTitleColorDefault", "Tooltip title"],
     ["UserInterfaceController.HoverTipTextColorDefault", "Tooltip text"],
-    ["SelectionPanel.HotspotBackColor", "Tooltip background in the selected object window"],
-    ["SelectionPanel.SectionBackColor", "Alternating row stripes in the selected object window"],
     ["HoverInfoBackColor", "Info box background (planet, shipyard)"],
     ["HoverInfoBorderColor", "Info box border"],
+  ]],
+  ["Selected object window", [
+    ["SelectionPanel.HotspotBackColor", "Tooltip background in the selected object window"],
+    ["SelectionPanel.SectionBackColor", "Alternating row stripes (drawn over the rows background)"],
+    ["SelectionPanel.RowsBackColor", "Background behind the rows: #000000F8 fixed in the game. Planned: the mod does not read this key yet"],
+    ["TextBackgroundLegibilityColor", "Boxes behind the planet type and quality over the picture of the selected object"],
+    ["SelectionPanel.FrameColor", "Frame of the window (game: MidColor)"],
   ]],
   ["Borders and effects", [
     ["Borders", "All borders and dividers at once: every border row marked \"auto\" takes this color and opacity (not a game color: the mod fills in the others)"],
     ["BorderColor", "Panel and button border"],
     ["FaintBorderColor", "Table lines"],
-    ["OverlayTintColor", "Gradient on the sides of panels (alpha 0 = no gradient)"],
+    ["OverlayTintColor", "Gradient on the sides of panels (alpha 0 = no gradient). Not in the palette"],
     ["EmpireSectionList.ForeColor", "Dividers between the section tabs at the top left (game: copy of ButtonColorText)"],
     ["AngledButtonStrip.ForeColor", "Dividers between the game buttons at the top right (game: copy of ButtonColorText)"],
     ["MapOverlayButtons.DarkColor", "Dividers between the map buttons at the bottom right"],
     ["SectionHeaderPanel.OutlineColor", "Outline around a section's sub-tabs, e.g. Exploration (game: AccentColor)"],
     ["SectionHeaderPanel.TitleLineColor", "Line under a section panel's title, e.g. RESOURCES (game: ForeColorDark)"],
     ["TableFrameColor", "Frame and grid of boxed tables: the summary under a section title, the boxes in the empire relation window (game: fixed light gray at 40%)"],
-    ["SelectionPanel.FrameColor", "Frame of the selected object window (game: MidColor)"],
   ]],
 ];
+// Keys the mod does not read yet: shown and written, flagged as planned.
+const PLANNED = ["SelectionPanel.RowsBackColor"];
+
+// The palette: a few roles; every field above is derived from them unless the theme overrides it.
+const ROLES = [
+  ["base", "Deepest background: main background, the rows behind the selected object, label boxes"],
+  ["panel", "Panels and windows; headers, sections, popups and tooltips are lighter steps of it. Its alpha is how see-through the panels are: F0 is the game (the variants E0 and F8 follow), FF solid"],
+  ["button", "Buttons and tabs; hover and disabled are steps of it"],
+  ["accent", "Progress bars, section bars, active modes, the play bar"],
+  ["highlight", "Second accent: dropdown arrow on hover, badges; with Hover = highlight, all hovered text and icons"],
+  ["text", "Text; titles, hover and dimmed text are steps toward white or toward the panel"],
+  ["icon", "Icons on buttons (its alpha included); on hover and turned on they go toward white, or to the highlight with Hover = highlight"],
+  ["toggle", "Button turned on, active tab, selected list item"],
+  ["border", "Borders and dividers (the \"Borders\" key)"],
+];
+const SWITCHES = [
+  ["stripes", "Header stripes", [["quiet", "quiet (panel +10.5)"], ["accent", "accent"]]],
+  ["hover", "Hover", [["text", "lighter text"], ["highlight", "highlight color"]]],
+];
+const ROLE_NAMES = ROLES.map(r => r[0]);
 
 const SCHEME_FIELDS = ["DialogBackColor","MainViewHeaderBackColor","BackColorLightTransparent","BackColorLightTransparentLess",
   "BackColorLightTransparentMore","HeaderBackColor","HeaderForeColor","HeaderDecorationColor","AccentColor","AccentColorLight",
@@ -328,22 +555,18 @@ const SCHEME_FIELDS = ["DialogBackColor","MainViewHeaderBackColor","BackColorLig
   "PopupListCurrentItemColor","PopupListCurrentItemTextColor","PopupListHighlightColor"];
 const SHADES = { AccentColorMid: 0.7, AccentColorDark: 0.5, AccentColorMidDark: 0.25, AccentColorVeryDark: 0.125 };
 // Filled in by the mod from "Borders" when a theme leaves them out (Themes.BorderKeys).
-const BORDERS = ["BorderColor", "PopupListBorderColor", "HoverInfoBorderColor", "EmpireSectionList.ForeColor",
+const BORDERS = ["PopupListBorderColor", "HoverInfoBorderColor", "EmpireSectionList.ForeColor",
   "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor", "SectionHeaderPanel.OutlineColor",
   "SectionHeaderPanel.TitleLineColor", "TableFrameColor", "SelectionPanel.FrameColor"];
-const canAuto = f => f in SHADES || BORDERS.includes(f);
-// A shade is auto unless the preset sets it; a border is auto when the preset uses "Borders" and leaves it out.
-const autoIn = (f, preset) => f in SHADES ? !(f in preset) : ("Borders" in preset && !(f in preset));
 const FIELDS = GROUPS.flatMap(g => g[1].map(f => f[0]));
-const STORE_KEY = "dw2-theme-editor-v1";
+const STORE_KEY = "dw2-theme-editor-v2";
 const ECLIPSE = "Eclipse (game)";   // the game's default scheme, no theme
 const DEFAULT_NAME = "My theme";
 const REPO = "xupisco/dw2-uithemes";   // where "Share on GitHub" opens the issue
 const MAX_URL = 7500;                  // GitHub refuses much longer URLs
+const MATCH = 1;                       // a preset color this close to the derived one counts as derived (rounding)
 
-// State: field -> "#RRGGBBAA"; auto: shade field -> derived from AccentColor.
-let state = {}, auto = {}, presetName = "Obsidian";
-
+// --- Color helpers -------------------------------------------------------------------------------------------
 function parse(hex, fallbackAlpha = 255) {
   const s = String(hex || "").replace("#", "");
   if (!/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(s)) return null;
@@ -354,77 +577,242 @@ const h2 = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(
 const toHex = c => "#" + h2(c.r) + h2(c.g) + h2(c.b) + h2(c.a);
 const rgba = c => `rgba(${c.r},${c.g},${c.b},${(c.a / 255).toFixed(3)})`;
 const baseAlpha = f => (parse(BASE[f]) || { a: 255 }).a;
+const dist = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b), Math.abs(a.a - b.a));
+const norm = c => parse(toHex(c));   // rounded to whole channels, as the JSON stores it
 
-function load(name) {
-  presetName = name;
-  const preset = name === ECLIPSE ? {} : (PRESETS[name] || {});
-  state = {}; auto = {};
-  for (const f of FIELDS) {
-    const src = preset[f] ?? BASE[f] ?? "#000000FF";
-    state[f] = toHex(parse(src, baseAlpha(f)) || { r: 0, g: 0, b: 0, a: 255 });
-    if (canAuto(f)) auto[f] = autoIn(f, preset);
+function toHsl({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return { h: 0, s: 0, l: l * 100 };
+  const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: s * 100, l: l * 100 };
+}
+function fromHsl({ h, s, l }, a) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, q = s * Math.min(l, 1 - l);
+  const f = n => l - q * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return { r: f(0) * 255, g: f(8) * 255, b: f(4) * 255, a };
+}
+// Lightness steps in HSL points keep a tinted panel's hue and saturation (#140A26 + 3 = #1C0E36).
+const step = (c, d, sat = 1) => { const x = toHsl(c); x.l = Math.max(0, Math.min(100, x.l + d)); x.s = Math.min(100, x.s * sat); return fromHsl(x, c.a); };
+const mix = (a, b, t) => ({ r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t, a: a.a });
+const over = (top, under) => { const t = top.a / 255; return { r: top.r * t + under.r * (1 - t), g: top.g * t + under.g * (1 - t), b: top.b * t + under.b * (1 - t), a: 255 }; };
+const alpha = (c, a) => ({ ...c, a });
+const WHITE = { r: 255, g: 255, b: 255, a: 255 };
+
+// --- Rules: field -> [source role, label, (palette P, switches S, value V) => color] -------------------------
+const R = (src, label, fn) => ({ src, label, fn });
+const RULES = {
+  BackColor: R("base", "= base", P => alpha(P.base, 255)),
+  BackColorLightTransparent: R("panel", "= panel (its alpha)", P => P.panel),
+  BackColorLightTransparentLess: R("panel", "panel, twice as see-through", P => alpha(P.panel, seeThrough(P.panel.a, 2))),
+  BackColorLightTransparentMore: R("panel", "panel, half as see-through", P => alpha(P.panel, seeThrough(P.panel.a, .5))),
+  DialogBackColor: R("panel", "panel, opaque", P => alpha(P.panel, 255)),
+  MainViewHeaderBackColor: R("panel", "= panel (its alpha)", P => P.panel),
+  SectionHeaderBackgroundColor: R("panel", "panel +7", P => alpha(step(P.panel, 7), 255)),
+  DarkColor: R("panel", "panel +2.4", P => alpha(step(P.panel, 2.4), 255)),
+  BackColorDarkHalfTransparent: R("base", "base, alpha 80", P => alpha(P.base, 0x80)),
+  HeaderBackColor: R("panel", "panel +3", P => alpha(step(P.panel, 3), 255)),
+  HeaderForeColor: R("text", "text → white 23%", P => mix(P.text, WHITE, .23)),
+  HeaderDecorationColor: R("panel", "panel +10.5 / accent", (P, S) => S.stripes === "accent" ? alpha(P.accent, 255) : alpha(step(P.panel, 10.5), 255)),
+  AccentColor: R("accent", "= accent", P => P.accent),
+  AccentColorLight: R("accent", "accent +17, saturation × 0.7", P => alpha(step(P.accent, 17, .7), 255)),
+  AccentColorMid: R("accent", "AccentColor × 0.7", (P, S, V) => shade(V("AccentColor"), .7)),
+  AccentColorDark: R("accent", "AccentColor × 0.5", (P, S, V) => shade(V("AccentColor"), .5)),
+  AccentColorMidDark: R("accent", "AccentColor × 0.25", (P, S, V) => shade(V("AccentColor"), .25)),
+  AccentColorVeryDark: R("accent", "AccentColor × 0.125", (P, S, V) => shade(V("AccentColor"), .125)),
+  AccentColorMainView: R("accent", "accent −9, saturation × 0.85", P => alpha(step(P.accent, -9, .85), 255)),
+  AccentColorMainViewBright: R("accent", "accent +9, saturation × 1.3", P => alpha(step(P.accent, 9, 1.3), 255)),
+  ButtonColor: R("button", "= button", P => P.button),
+  ButtonColorHover: R("button", "button +3 / → highlight 15%", (P, S) => S.hover === "highlight" ? mix(P.button, P.highlight, .15) : step(P.button, 3)),
+  ButtonColorBright: R("button", "button +1.2 / → highlight 30%", (P, S) => S.hover === "highlight" ? mix(P.button, P.highlight, .3) : step(P.button, 1.2)),
+  ButtonColorDisabled: R("button", "button −6", P => step(P.button, -6)),
+  ButtonColorToggle: R("toggle", "= toggle", P => P.toggle),
+  ButtonColorToggleHover: R("toggle", "toggle +11, opaque", P => alpha(step(P.toggle, 11), 255)),
+  ButtonColorText: R("text", "= text", P => P.text),
+  ButtonColorTextHover: R("text", "text → white 83% / highlight", (P, S) => S.hover === "highlight" ? P.highlight : mix(P.text, WHITE, .83)),
+  ButtonColorTextDisabled: R("text", "text → panel 61%", P => mix(P.text, alpha(P.panel, 255), .61)),
+  ButtonColorDropDownSelector: R("text", "text → panel 9.5%", P => mix(P.text, alpha(P.panel, 255), .095)),
+  ButtonColorDropDownSelectorHover: R("highlight", "= highlight", P => P.highlight),
+  ButtonImageTintColor: R("icon", "= icon", P => P.icon),
+  ButtonImageTintColorHover: R("icon", "icon → white 90%, opaque / highlight", (P, S) => S.hover === "highlight" ? P.highlight : mix(alpha(P.icon, 255), WHITE, .9)),
+  ButtonImageTintColorToggled: R("icon", "icon → white 90%, opaque", P => mix(alpha(P.icon, 255), WHITE, .9)),
+  ButtonImageTintColorToggledHover: R("icon", "icon → white 90%, opaque / highlight", (P, S) => S.hover === "highlight" ? P.highlight : mix(alpha(P.icon, 255), WHITE, .9)),
+  ForeColor: R("text", "= text", P => P.text),
+  ForeColorHovered: R("text", "text → white 58% / highlight", (P, S) => S.hover === "highlight" ? P.highlight : mix(P.text, WHITE, .58)),
+  ForeColorDark: R("text", "text → panel 23%", P => mix(P.text, alpha(P.panel, 255), .233)),
+  BadgeTextColorHovered: R("highlight", "= highlight", P => P.highlight),
+  PopupListBackColor: R("panel", "panel +4, alpha FA", P => alpha(step(P.panel, 4), 0xFA)),
+  PopupListCurrentItemColor: R("toggle", "toggle over the list, +1.2", P => step(over(P.toggle, alpha(step(P.panel, 4), 255)), 1.2)),
+  PopupListCurrentItemTextColor: R("text", "white / highlight", (P, S) => S.hover === "highlight" ? P.highlight : WHITE),
+  PopupListHighlightColor: R("panel", "panel +10", P => alpha(step(P.panel, 10), 255)),
+  "UserInterfaceController.HoverTipBackColorDefault": R("panel", "panel +0.8, opaque", P => alpha(step(P.panel, .8), 255)),
+  "UserInterfaceController.HoverTipTitleColorDefault": R("text", "text → white 10%", P => mix(P.text, WHITE, .1)),
+  "UserInterfaceController.HoverTipTextColorDefault": R("text", "text → white 10%", P => mix(P.text, WHITE, .1)),
+  HoverInfoBackColor: R("panel", "panel +1.5, alpha F2", P => alpha(step(P.panel, 1.5), 0xF2)),
+  "SelectionPanel.HotspotBackColor": R("panel", "panel +0.8, opaque", P => alpha(step(P.panel, .8), 255)),
+  "SelectionPanel.SectionBackColor": R("panel", "panel +2.4, alpha 80", P => alpha(step(P.panel, 2.4), 0x80)),
+  "SelectionPanel.RowsBackColor": R("base", "base, alpha F8", P => alpha(P.base, 0xF8)),
+  TextBackgroundLegibilityColor: R("base", "base, alpha E0", P => alpha(P.base, 0xE0)),
+  Borders: R("border", "= border", P => P.border),
+  BorderColor: R("border", "Borders −2.7", P => step(P.border, -2.7)),
+  FaintBorderColor: R("border", "Borders −6, alpha 80", P => alpha(step(P.border, -6), 0x80)),
+};
+for (const f of BORDERS) RULES[f] = R("border", "= Borders", (P, S, V) => V("Borders"));
+// Alpha with the panel's see-through part scaled: F0 (16 short of 256) gives E0 for 2 and F8 for 0.5; FF stays FF.
+function seeThrough(a, k) { return a >= 255 ? 255 : Math.max(0, Math.min(255, 256 - (256 - a) * k)); }
+function shade(c, k) { return { r: c.r * k, g: c.g * k, b: c.b * k, a: 255 }; }
+
+// --- State: palette roles and switches; per field an override (hex) or null (derived) -----------------------
+let palette = {}, switches = {}, over_ = {}, presetName = "Basalt", fixed = {};
+
+const P = () => Object.fromEntries(ROLE_NAMES.map(r => [r, parse(palette[r])]));
+function derived(f, cache) {
+  const rule = RULES[f];
+  if (!rule) return null;
+  const p = cache.p || (cache.p = P());
+  return norm(rule.fn(p, switches, g => valueC(g, cache)));
+}
+function valueC(f, cache = {}) {
+  if (cache[f]) return cache[f];
+  let c;
+  if (over_[f]) c = parse(over_[f]);
+  else if (RULES[f]) c = derived(f, cache);
+  else c = parse(fixed[f] ?? BASE[f], baseAlpha(f));
+  return (cache[f] = c);
+}
+let renderCache = {};
+const value = f => toHex(valueC(f, renderCache));
+const isAuto = f => !!RULES[f] && !over_[f];
+
+// The palette a theme without one implies: the fields each role is "= to" in the rules.
+function inferPalette(colors) {
+  const c = f => parse(colors[f] ?? BASE[f], baseAlpha(f));
+  const panel = c("BackColorLightTransparent");   // with its alpha: how see-through the panels are
+  const pal = {
+    base: c("BackColor"), panel, button: c("ButtonColor"), accent: c("AccentColor"),
+    highlight: c("ButtonColorDropDownSelectorHover"), text: c("ButtonColorText"), icon: c("ButtonImageTintColor"), toggle: c("ButtonColorToggle"),
+    border: parse(colors.Borders ?? colors.BorderColor ?? BASE.Borders),
+  };
+  const near = (f, x) => colors[f] && dist(parse(colors[f]), x) <= 12;
+  const sw = {
+    stripes: near("HeaderDecorationColor", pal.accent) ? "accent" : "quiet",
+    hover: near("ForeColorHovered", pal.highlight) || near("ButtonColorTextHover", pal.highlight) ? "highlight" : "text",
+  };
+  return { pal: Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, toHex(v)])), sw };
+}
+
+// Loads a theme: its palette (given or inferred), then every color it sets that the palette does not give.
+function loadTheme(theme) {
+  const colors = Object.fromEntries(Object.entries(theme.colors || {}).filter(([k]) => FIELDS.includes(k))
+    .map(([k, v]) => [k, toHex(parse(v, baseAlpha(k)) || parse(BASE[k]))]));
+  const inferred = inferPalette(colors);
+  palette = { ...inferred.pal };
+  switches = { ...inferred.sw };
+  if (theme.palette) {
+    for (const r of ROLE_NAMES) if (parse(theme.palette[r])) palette[r] = toHex(parse(theme.palette[r]));
+    for (const [k, , opts] of SWITCHES) if (opts.some(o => o[0] === theme.palette[k])) switches[k] = theme.palette[k];
   }
+  over_ = {}; fixed = {};
+  // Overrides: colors the theme sets that differ from what the palette gives (checked in rule order, so a
+  // field derived from another, like the accent shades, compares against the final value).
+  for (const f of FIELDS) {
+    if (!(f in colors)) continue;
+    if (!RULES[f]) { fixed[f] = colors[f]; continue; }
+    const d = derived(f, {});
+    if (dist(d, parse(colors[f])) > MATCH) over_[f] = colors[f];
+  }
+}
+
+function loadPreset(name) {
+  presetName = name;
+  const theme = name === ECLIPSE ? { colors: {} } : PRESETS[name] || { colors: {} };
+  loadTheme(theme);
+  document.getElementById("opaqueTooltips").checked = !!theme.opaqueTooltips;
   render();
 }
 
-function derived(f) {
-  if (BORDERS.includes(f)) return state.Borders;
-  const a = parse(state.AccentColor), k = SHADES[f], own = parse(state[f]);
-  return toHex({ r: a.r * k, g: a.g * k, b: a.b * k, a: own ? own.a : 255 });
+// --- Controls -------------------------------------------------------------------------------------------------
+function colorRow({ key, label, hint, cls, get, setHex, autoLabel, isAutoNow, setAuto, reset }) {
+  const row = document.createElement("div");
+  row.className = "row " + (cls || ""); row.dataset.field = key;
+  const autoBox = autoLabel ? `<label class="auto"><input type="checkbox" class="autochk"> auto <span class="rule">(${autoLabel})</span></label>` : "";
+  row.innerHTML = `<div class="name">${label}</div>
+    <div class="edit">${autoBox}<input type="color" aria-label="${key}"><input type="range" min="0" max="255" title="transparency (alpha)" aria-label="alpha of ${key}">
+    <input type="text" class="hex" aria-label="hex of ${key}">${reset ? '<button class="reset" title="back to the preset">↺</button>' : ""}</div>
+    <div class="hint">${hint}</div>`;
+  const [color, range, hex] = ["input[type=color]", "input[type=range]", "input.hex"].map(s => row.querySelector(s));
+  color.addEventListener("input", () => { const c = parse(color.value); c.a = +range.value; setHex(toHex(c)); });
+  range.addEventListener("input", () => { const c = parse(get()); c.a = +range.value; setHex(toHex(c)); });
+  hex.addEventListener("change", () => { const c = parse(hex.value, parse(get()).a); if (c) setHex(toHex(c)); else render(); });
+  const chk = row.querySelector(".autochk");
+  if (chk) chk.addEventListener("change", () => setAuto(chk.checked));
+  const rb = row.querySelector("button.reset");
+  if (rb) rb.addEventListener("click", reset);
+  row._sync = () => {
+    const c = parse(get());
+    color.value = "#" + h2(c.r) + h2(c.g) + h2(c.b); range.value = c.a; hex.value = toHex(c);
+    if (chk) { chk.checked = isAutoNow(); row.classList.toggle("disabled", isAutoNow()); }
+  };
+  return row;
 }
-const value = f => (canAuto(f) && auto[f]) ? derived(f) : state[f];
+
+function presetTheme() { return presetName === ECLIPSE ? { colors: {} } : PRESETS[presetName] || { colors: {} }; }
 
 function buildControls() {
   const root = document.getElementById("controls");
   root.innerHTML = "";
+  const pd = document.createElement("details");
+  pd.className = "group palette"; pd.open = true;
+  pd.innerHTML = `<summary>Palette</summary>`;
+  for (const [r, hint] of ROLES) {
+    pd.appendChild(colorRow({ key: "role:" + r, label: r, hint, cls: "role", get: () => palette[r],
+      setHex: h => { palette[r] = h; render(); } }));
+  }
+  for (const [k, label, opts] of SWITCHES) {
+    const row = document.createElement("div");
+    row.className = "row role"; row.dataset.field = "switch:" + k;
+    row.innerHTML = `<div class="name">${label}</div><div class="edit"><select aria-label="${label}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select></div>`;
+    const sel = row.querySelector("select");
+    sel.addEventListener("change", () => { switches[k] = sel.value; render(); });
+    row._sync = () => { sel.value = switches[k]; };
+    pd.appendChild(row);
+  }
+  root.appendChild(pd);
+
   for (const [title, fields] of GROUPS) {
     const d = document.createElement("details");
-    d.className = "group"; d.open = true;
-    d.innerHTML = `<summary>${title}</summary>`;
+    d.className = "group"; d.open = false;
+    d.innerHTML = `<summary>${title} <span class="counter"></span></summary>`;
     for (const [f, hint] of fields) {
-      const row = document.createElement("div");
-      row.className = "row"; row.dataset.field = f;
-      const autoText = f in SHADES ? `auto (× ${SHADES[f]})` : "auto (= Borders)";
-      const autoBox = canAuto(f) ? `<label class="auto"><input type="checkbox" class="autochk"> ${autoText}</label>` : "";
-      row.innerHTML = `<div class="name">${f}</div>
-        <div class="edit">${autoBox}<input type="color" aria-label="${f}"><input type="range" min="0" max="255" title="transparency (alpha)" aria-label="alpha of ${f}">
-        <input type="text" class="hex" aria-label="hex of ${f}"><button class="reset" title="back to the preset">↺</button></div>
-        <div class="hint">${hint}</div>`;
-      const [color, range, hex, reset] = ["input[type=color]", "input[type=range]", "input.hex", "button.reset"].map(s => row.querySelector(s));
-      const chk = row.querySelector(".autochk");
-      color.addEventListener("input", () => { const c = parse(color.value); c.a = +range.value; set(f, toHex(c)); });
-      range.addEventListener("input", () => { const c = parse(value(f)); c.a = +range.value; set(f, toHex(c)); });
-      hex.addEventListener("change", () => { const c = parse(hex.value, parse(value(f)).a); if (c) set(f, toHex(c)); else syncRow(f); });
-      reset.addEventListener("click", () => { const p = presetName === ECLIPSE ? {} : PRESETS[presetName] || {};
-        state[f] = toHex(parse(p[f] ?? BASE[f], baseAlpha(f))); if (canAuto(f)) auto[f] = autoIn(f, p); render(); });
-      if (chk) chk.addEventListener("change", () => { if (!chk.checked) state[f] = derived(f); auto[f] = chk.checked; render(); });
-      d.appendChild(row);
+      const rule = RULES[f];
+      d.appendChild(colorRow({
+        key: f, label: f, hint, cls: PLANNED.includes(f) ? "planned" : "", get: () => value(f),
+        setHex: h => { if (rule) over_[f] = h; else fixed[f] = h; render(); },
+        autoLabel: rule ? rule.label : null, isAutoNow: () => isAuto(f),
+        setAuto: on => { if (on) delete over_[f]; else over_[f] = value(f); render(); },
+        // Back to the preset's color for this field (derived when the preset leaves it out or the palette gives it).
+        reset: () => {
+          const pv = presetTheme().colors[f], c = pv && parse(pv, baseAlpha(f));
+          delete over_[f]; delete fixed[f];
+          if (c && !rule) fixed[f] = toHex(c);
+          else if (c && dist(derived(f, {}), c) > MATCH) over_[f] = toHex(c);
+          render();
+        },
+      }));
     }
     root.appendChild(d);
   }
 }
 
-function set(f, hex) { if (canAuto(f)) auto[f] = false; state[f] = hex; render(); }
 
-function syncRow(f) {
-  const row = document.querySelector(`.row[data-field="${CSS.escape(f)}"]`);
-  if (!row) return;
-  const c = parse(value(f));
-  row.querySelector("input[type=color]").value = "#" + h2(c.r) + h2(c.g) + h2(c.b);
-  row.querySelector("input[type=range]").value = c.a;
-  row.querySelector("input.hex").value = toHex(c);
-  const chk = row.querySelector(".autochk");
-  if (chk) chk.checked = !!auto[f];
-  row.classList.toggle("disabled", !!auto[f]);
-  row.classList.toggle("changed", toHex(c) !== toHex(parse(BASE[f], baseAlpha(f))));
-}
-
+// --- Preview, JSON --------------------------------------------------------------------------------------------
 function cssVar(name) { return "--" + name.replace(/\./g, "_"); }
 
 function applyPreview() {
   const style = document.documentElement.style;
   for (const f of FIELDS) style.setProperty(cssVar(f), rgba(parse(value(f))));
-  // Helpers for the mockup.
   const t = parse(value("ButtonColorToggle"));
   style.setProperty("--ButtonColorToggleDark", rgba({ r: t.r * .72, g: t.g * .72, b: t.b * .72, a: t.a }));
   const b = parse(value("ButtonColorBright"));
@@ -437,67 +825,116 @@ function applyPreview() {
   style.setProperty("--HoverTipText", rgba(parse(value("UserInterfaceController.HoverTipTextColorDefault"))));
 }
 
+const format = () => document.querySelector("input[name=fmt]:checked").value;
+const themeName = () => document.getElementById("themeName").value.trim() || DEFAULT_NAME;
+
 function themeJson() {
-  const only = document.getElementById("onlyChanged").checked;
-  const colors = {};
-  for (const f of FIELDS) {
-    if (canAuto(f) && auto[f]) continue; // the mod derives it from AccentColor or Borders
-    const v = toHex(parse(value(f)));
-    const isBase = v === toHex(parse(BASE[f], baseAlpha(f)));
-    const needed = SCHEME_FIELDS.includes(f) || (f === "Borders" && BORDERS.some(b => auto[b]));
-    if (!only || !isBase || needed) colors[f] = v;
-  }
-  const theme = { name: document.getElementById("themeName").value.trim() || DEFAULT_NAME };
+  const theme = { name: themeName() };
   if (document.getElementById("opaqueTooltips").checked) theme.opaqueTooltips = true;
+  const colors = {};
+  if (format() === "palette") {
+    theme.palette = { ...Object.fromEntries(ROLE_NAMES.map(r => [r, palette[r]])), ...Object.fromEntries(SWITCHES.map(s => [s[0], switches[s[0]]])) };
+    for (const f of FIELDS) {
+      if (over_[f]) colors[f] = over_[f];
+      else if (!RULES[f] && fixed[f]) colors[f] = fixed[f];
+    }
+  } else {
+    const only = document.getElementById("onlyChanged").checked;
+    for (const f of FIELDS) {
+      if (f in SHADES && isAuto(f)) continue;   // the mod derives these from AccentColor
+      if (BORDERS.includes(f) && isAuto(f)) continue;   // and these from Borders
+      const v = value(f);
+      const isBase = BASE[f] !== undefined && v === toHex(parse(BASE[f], baseAlpha(f)));
+      const needed = SCHEME_FIELDS.includes(f) || f === "Borders";
+      if (!only || !isBase || needed) colors[f] = v;
+    }
+  }
   theme.colors = colors;
   return JSON.stringify(theme, null, 2);
 }
 
-function render() {
-  for (const f of FIELDS) syncRow(f);
-  applyPreview();
-  document.getElementById("json").value = themeJson();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({ state, auto, presetName, name: document.getElementById("themeName").value })); } catch (e) {}
+function updateCounter() {
+  const n = Object.keys(over_).length + Object.keys(fixed).length;
+  document.getElementById("counter").innerHTML = `<b>${ROLES.length}</b> palette colors + <b>${n}</b> overrides`;
+  document.querySelectorAll("#controls details.group:not(.palette)").forEach(d => {
+    const rows = [...d.querySelectorAll(".row")].map(r => r.dataset.field);
+    const k = rows.filter(f => over_[f] || fixed[f]).length;
+    d.querySelector("summary .counter").textContent = k ? `· ${k} override${k > 1 ? "s" : ""}` : "· all from the palette";
+  });
 }
 
-function toast(text) { const t = document.getElementById("toast"); t.textContent = text; clearTimeout(toast.t); toast.t = setTimeout(() => t.textContent = "", 2200); }
+function render() {
+  renderCache = {};
+
+  document.querySelectorAll("#controls .row").forEach(r => {
+    r._sync && r._sync();
+    const f = r.dataset.field;
+    if (FIELDS.includes(f)) r.classList.toggle("changed", !!(over_[f] || fixed[f]));
+  });
+  applyPreview();
+  updateCounter();
+  document.getElementById("json").value = themeJson();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ palette, switches, over_, fixed, presetName, name: document.getElementById("themeName").value })); } catch (e) {}
+}
+
+function toast(text) { const t = document.getElementById("toast"); t.textContent = text; clearTimeout(toast.t); toast.t = setTimeout(() => t.textContent = "", 2600); }
 
 function importJson() {
   try {
-    const txt = document.getElementById("json").value.replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1");
+    const txt = document.getElementById("json").value.replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/[^"\r\n]*$/gm, "").replace(/,(\s*[}\]])/g, "$1");
     const j = JSON.parse(txt);
-    const colors = j.colors || {};
-    load(ECLIPSE);
-    for (const [f, hex] of Object.entries(colors)) {
-      if (!FIELDS.includes(f)) continue;
-      const c = parse(hex, baseAlpha(f));
-      if (c) { state[f] = toHex(c); if (f in SHADES) auto[f] = false; }
-    }
-    for (const b of BORDERS) auto[b] = autoIn(b, colors);
+    loadTheme(j);
     if (j.name) document.getElementById("themeName").value = j.name;
     document.getElementById("opaqueTooltips").checked = !!j.opaqueTooltips;
     render(); toast("JSON loaded");
   } catch (e) { toast("Invalid JSON: " + e.message); }
 }
 
+// Overrides within ± tolerance of the derived color become derived (the theme changes that little).
+function snap() {
+  const tol = +document.getElementById("snapTol").value || 0;
+  let n = 0;
+  for (const f of Object.keys(over_)) {
+    const keep = over_[f];
+    delete over_[f];
+    renderCache = {};
+    if (dist(valueC(f, {}), parse(keep)) > tol) over_[f] = keep; else n++;
+  }
+  render(); toast(n ? `${n} override${n > 1 ? "s" : ""} now follow the palette` : "No override within ±" + tol);
+}
+
+function flashRow(key) {
+  const row = document.querySelector(`.row[data-field="${CSS.escape(key)}"]`);
+  if (!row) return null;
+  row.closest("details").open = true;
+  row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+  return row;
+}
+
 function init() {
   const sel = document.getElementById("preset");
   for (const n of [ECLIPSE, ...Object.keys(PRESETS)]) sel.add(new Option(n, n));
+  const bar = document.getElementById("resetAll");
+  bar.insertAdjacentHTML("afterend", ` <button id="snap" title="Overrides this close to what the palette gives become derived">Snap to palette</button>
+    <label for="snapTol">±</label><input type="number" id="snapTol" value="12" min="0" max="64" style="width:52px">`);
   buildControls();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
-  if (saved && saved.state) {
-    presetName = saved.presetName === "Eclipse (jogo)" ? ECLIPSE : (saved.presetName || "Obsidian"); // older saves used the Portuguese name
-    state = Object.assign({}, ...FIELDS.map(f => ({ [f]: saved.state[f] || toHex(parse(BASE[f], baseAlpha(f))) })));
-    auto = saved.auto || {};
+  if (saved && saved.palette) {
+    presetName = saved.presetName || "Basalt";
+    palette = { icon: BASE.ButtonImageTintColor, ...saved.palette }; switches = saved.switches || { stripes: "quiet", hover: "text" };
+    over_ = saved.over_ || {}; fixed = saved.fixed || {};
     if (saved.name) document.getElementById("themeName").value = saved.name;
     sel.value = presetName; render();
-  } else { sel.value = "Obsidian"; document.getElementById("themeName").value = "Obsidian"; load("Obsidian"); }
+  } else { sel.value = "Basalt"; document.getElementById("themeName").value = "Basalt"; loadPreset("Basalt"); }
 
-  sel.addEventListener("change", () => { document.getElementById("themeName").value = sel.value === ECLIPSE ? DEFAULT_NAME : sel.value; load(sel.value); });
-  document.getElementById("resetAll").addEventListener("click", () => load(sel.value));
+  sel.addEventListener("change", () => { document.getElementById("themeName").value = sel.value === ECLIPSE ? DEFAULT_NAME : sel.value; loadPreset(sel.value); });
+  document.getElementById("resetAll").addEventListener("click", () => loadPreset(sel.value));
+  document.getElementById("snap").addEventListener("click", snap);
   document.getElementById("themeName").addEventListener("input", render);
   document.getElementById("onlyChanged").addEventListener("change", render);
+  document.querySelectorAll("input[name=fmt]").forEach(r => r.addEventListener("change", render));
+  document.getElementById("opaqueTooltips").addEventListener("change", render);
   document.getElementById("importJson").addEventListener("click", importJson);
   document.getElementById("copyJson").addEventListener("click", async () => {
     const txt = themeJson();
@@ -506,37 +943,79 @@ function init() {
   });
   // Opens the "New theme" issue form with the name and JSON filled in (form fields take query parameters by id).
   document.getElementById("shareGitHub").addEventListener("click", async () => {
-    const name = document.getElementById("themeName").value.trim() || DEFAULT_NAME;
-    const json = themeJson();
+    const name = themeName(), json = themeJson();
     const base = `https://github.com/${REPO}/issues/new?template=theme.yml&title=${encodeURIComponent("Theme: " + name)}` +
       `&theme-name=${encodeURIComponent(name)}`;
     let url = base + `&theme-json=${encodeURIComponent(json)}`;
     if (url.length > MAX_URL) {
-      // Too long for GitHub: copy it and let the user paste it into the form.
       try { await navigator.clipboard.writeText(json); } catch (e) {}
       url = base;
       toast("JSON copied: paste it in the issue");
     }
     window.open(url, "_blank", "noopener");
   });
+  // Click in the preview: the fields that color it, and the palette roles they come from.
   document.querySelector(".mock").addEventListener("click", ev => {
+    const fixedEl = ev.target.closest("[data-fixed]");
+    if (fixedEl) { toast(fixedEl.dataset.fixed); return; }
     const el = ev.target.closest("[data-f]");
     if (!el) return;
     const fields = el.dataset.f.split(" ");
     document.querySelectorAll(".row.flash").forEach(r => r.classList.remove("flash"));
     let first = null;
+    const roles = new Set();
     for (const f of fields) {
-      const row = document.querySelector(`.row[data-field="${CSS.escape(f)}"]`);
-      if (!row) continue;
-      row.closest("details").open = true;
-      void row.offsetWidth; row.classList.add("flash");
+      const row = flashRow(f);
       first = first || row;
+      if (isAuto(f)) roles.add(RULES[f].src);
     }
+    roles.forEach(r => flashRow("role:" + r));
     if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
-    toast(fields.join(", "));
+    toast(fields.join(", ") + (roles.size ? "  ←  " + [...roles].join(", ") : ""));
   });
 }
 init();
+// The preview is laid out at the game size; zoom it to the column.
+function fitPreview() { const s = document.getElementById("space"); document.getElementById("mock").style.zoom = Math.min(1, (s.clientWidth - 20) / 1180); }
+window.addEventListener("resize", fitPreview);
+fitPreview();
+
+// Panels of the preview that can be turned off (they keep their place, so the others do not move).
+const PREVIEW_PANELS = [
+  ["top", "Top bar", ".g-top, .g-time"],
+  ["section", "Section panel", ".g-sectabs, .g-pin, .g-left > .panel"],
+  ["selection", "Selected object", ".selwin"],
+  ["character", "Character window", ".g-char"],
+  ["buttons", "Game buttons", ".g-strip, .g-msgbtns"],
+  ["messages", "Messages", ".g-msghead, .g-msgs"],
+  ["popups", "Dropdown, tooltip, info box", ".g .popup, .g .tip, .g .hinfo"],
+  ["map", "Map buttons", ".g .toolbar"],
+  ["system", "System summary", ".g-sys"],
+];
+const PANELS_KEY = "dw2-theme-editor-v2-panels";
+function setupPanelToggles() {
+  let off = [];
+  try { off = JSON.parse(localStorage.getItem(PANELS_KEY) || "[]"); } catch (e) {}
+  const box = document.getElementById("panelToggles");
+  box.innerHTML = "<span>Show:</span>" + PREVIEW_PANELS.map(([k, label]) =>
+    `<label><input type="checkbox" data-k="${k}"${off.includes(k) ? "" : " checked"}> ${label}</label>`).join("") +
+    ` <a href="#" id="panelsAll">all</a> · <a href="#" id="panelsNone">none</a>`;
+  const apply = () => {
+    const offNow = [];
+    for (const [k, , sel] of PREVIEW_PANELS) {
+      const on = box.querySelector(`input[data-k="${k}"]`).checked;
+      if (!on) offNow.push(k);
+      document.querySelectorAll(sel).forEach(el => { el.dataset.panel = k; el.classList.toggle("off", !on); });
+    }
+    try { localStorage.setItem(PANELS_KEY, JSON.stringify(offNow)); } catch (e) {}
+  };
+  box.addEventListener("change", apply);
+  const all = on => ev => { ev.preventDefault(); box.querySelectorAll("input").forEach(i => i.checked = on); apply(); };
+  document.getElementById("panelsAll").addEventListener("click", all(true));
+  document.getElementById("panelsNone").addEventListener("click", all(false));
+  apply();
+}
+setupPanelToggles();
 </script>
 </body>
 </html>

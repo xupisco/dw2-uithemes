@@ -96,6 +96,7 @@ internal static class Core
         Install("System summary icons", SummaryIcons.Install);
         Install("Main menu buttons", MenuButtons.Install);
         Install("Panel opacity", PanelOpacity.Install);
+        Install("Disable fade animations", NoFades.Install);
         Install("Font", FontSwap.Install);
 
         Install("Hotkeys", h => h.Patch(
@@ -114,6 +115,7 @@ internal static class Core
         bool smoothZoom = true;
         bool unlockOnPan = true;
         float panelOpacity = 0f;
+        bool noFades = false;
         string font = "Game", fontRegular = null, fontBold = null;
         try
         {
@@ -166,6 +168,8 @@ internal static class Core
             {
                 unlockOnPan = false;
             }
+            noFades = root.TryGetProperty("DisableFades", out var nf)
+                && (nf.ValueKind == JsonValueKind.True || (nf.ValueKind == JsonValueKind.String && bool.TryParse(nf.GetString(), out bool nfb) && nfb));
             mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
                 && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
@@ -176,6 +180,8 @@ internal static class Core
         // Before the theme, whose re-apply also sets the backgrounds' alpha.
         PanelOpacity.Set(panelOpacity);
         Log.Info($"Panel opacity: {PanelOpacity.Value:0.00}{(PanelOpacity.Value <= 0f ? " (the game's)" : "")} ({source}).");
+        NoFades.Enabled = noFades;
+        Log.Info($"Fade animations: {(noFades ? "off" : "the game's")} ({source}).");
         Themes.Select(theme, source);
         try
         {

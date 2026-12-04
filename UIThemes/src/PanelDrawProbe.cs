@@ -38,6 +38,13 @@ internal static class PanelDrawProbe
     private static float allMinWidth = 150f;
     private static float allMinHeight = 20f;
 
+    /// <summary>
+    /// "opaque" in paneldraw.flag: solid draws too, each with its place in the drawing order (#n, counted from the
+    /// panel's first draw), to find what paints a panel under or over the see-through layers.
+    /// </summary>
+    public static bool Opaque { get; set; }
+    private static int order;
+
     public static void SetSize(string text)
     {
         var parts = (text ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
@@ -129,6 +136,10 @@ internal static class PanelDrawProbe
         __state = Targets.Contains(__instance?.GetType()) ? __instance.GetType().Name : null;
         if (__state != null)
         {
+            if (inside == 0)
+            {
+                order = 0;
+            }
             inside++;
             panel = __state;
         }
@@ -171,6 +182,9 @@ internal static class PanelDrawProbe
                         alpha = c.A / 255f;
                         color = $"#{c.R:X2}{c.G:X2}{c.B:X2}{c.A:X2}";
                         break;
+                    case Color c2 when ps[i].Name == "color2":
+                        color += $" to #{c2.R:X2}{c2.G:X2}{c2.B:X2}{c2.A:X2}";
+                        break;
                     case Rectangle ri when ps[i].Name == "rectangle":
                         where = $"{ri.X},{ri.Y} {ri.Width}x{ri.Height}";
                         size = new Vector2(ri.Width, ri.Height);
@@ -197,7 +211,8 @@ internal static class PanelDrawProbe
                 where += $" ~{size.Value.X:0}x{size.Value.Y:0}";
             }
             float minW = everywhere ? allMinWidth : MinWidth, minH = everywhere ? allMinHeight : MinHeight;
-            if (alpha >= 0.999f || (size is { } z && (z.X < minW || z.Y < minH)) || (everywhere && size == null))
+            int n = ++order;
+            if ((alpha >= 0.999f && !(Opaque && !everywhere)) || (size is { } z && (z.X < minW || z.Y < minH)) || (everywhere && size == null))
             {
                 return;
             }
@@ -206,7 +221,7 @@ internal static class PanelDrawProbe
             string label = everywhere ? "screen" : panel;
             if (seen.Add($"{label}|{tex}|{color}|{caller}"))
             {
-                Log.Info($"Panel draw probe: [{label}] {tex}, color {color}, {where} | from {caller}");
+                Log.Info($"Panel draw probe: [{label}]{(Opaque ? $" #{n}" : "")} {tex}, color {color}, {where} | from {caller}");
             }
         }
         catch (Exception e)

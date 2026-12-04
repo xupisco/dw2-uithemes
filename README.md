@@ -56,6 +56,7 @@ While the game is running the DLL is locked: close the game to install a new DLL
   - **System summary icons** (always on): the icons that open above a group in the system summary ("15" ships) stay inside the panel; at times the game left them sticking out to one side.
 - **Panels and text:**
   - **Panel opacity** (`PanelOpacity`, 0 to 1, 0 by default): how solid the panels are over the map. 0 is the game's look; 1 is solid. Every see-through part moves that far toward solid (game + (solid − game) × setting): the preview windows (`UserInterfaceController.PreviewWindowOpacity`, game 0.8), panels that settle below full opacity such as a leader's details on hover (target 0.85), the top-left menu sections, the panel background colors (`BackColorLightTransparent*`, `MainViewHeaderBackColor`, `HoverInfoBackColor`), the fading gradient behind big panels such as an empire's details (a solid layer underneath), and the dark bands behind the rows of the selected object window and of the message log (the `CollapsiblePanelList` named `MessageLog` only: other collapsible lists, such as the Game Settings sections, draw a dark see-through panel over their labels). Works with the UI theme Off too.
+  - **Disable fade animations** (`DisableFades`, off by default): panels, windows and tooltips appear and go at once. Every control steps its opacity toward its target in `DWControl.CalculateUpdatedOpacity`; the mod makes that step reach the target in one update. The delay before a hover panel opens and targets below 1 (Panel opacity) stay as they are. Works with the UI theme Off too.
   - **Font** (`Font`: `Game`, `Barlow`, `Fira Sans`, `Lato`, `Rajdhani`, `Titillium Web`, `Custom file`; `Game` by default): the game draws all its text with one family of pre-built bitmap fonts (42: regular and bold, sizes 4 to 48). The mod puts a Stride dynamic font of the same size in place of each, rasterized from the chosen .ttf. Stride's dynamic fonts read only the game's content database, so a prefix on its private `FontManager.LoadFontInMemory` hands it the file's bytes. With `Custom file`, `FontRegular` and `FontBold` take a path or a file name in the Windows Fonts folder (`segoeui.ttf`, `segoeuib.ttf`). Needs a restart. Wider fonts can crowd narrow columns.
 - **Settings Keeper:** its extra color schemes (1.0.56) recolor buttons, borders and the overlay tint in every scheme from a `SetColorScheme` postfix at priority 0, and the main menu buttons after the menu is built. The theme's postfix runs below `Priority.Last`, and the main menu buttons get back their colors while a theme is on.
 - **Themes and the game's scheme:** the theme goes on top of the color scheme chosen in the game's options. With Colorblind Assist, its warning and status colors stay in place.
@@ -67,7 +68,7 @@ While the game is running the DLL is locked: close the game to install a new DLL
 The easiest way is the editor, online at **https://xupisco.github.io/dw2-uithemes/** (GitHub Pages, from `docs\index.html`), and also in the mod folder as `theme-editor.html`:
 
 1. Open `tools\theme-editor.html` in a browser (it works offline), or the online page.
-2. Pick a starting point, adjust the colors on the mockup and click **Copy JSON**.
+2. Pick a starting point, set the nine palette colors, adjust single colors where needed (untick "auto") and click **Copy JSON**. The preview is laid out like the game; **Show** hides or shows each of its panels.
 3. Save it as `UIThemes\themes\<name>.json` and add the name to `options` in `UIThemes\settings.schema.json`.
 4. Run `.\tools\build-editor.ps1` so the editor includes the new theme as a preset. It writes `tools\theme-editor.html` and `docs\index.html`; commit both so the online editor follows.
 
@@ -79,15 +80,39 @@ The easiest way is the editor, online at **https://xupisco.github.io/dw2-uitheme
 {
   "name": "Basalt",          // name shown in game and used in the launcher
   "opaqueTooltips": true,    // optional: tooltips without the panel's transparency
-  "colors": {
-    "AccentColor": "#5076B4",                                      // ColorHelper field
-    "BackColorLightTransparent": "#121212F0",                      // with alpha
+  "palette": {               // optional: the colors every other color is derived from
+    "base": "#0C0C0CFF",
+    "panel": "#121212F0",    // its alpha is how see-through the panels are
+    "button": "#232323FF",
+    "accent": "#5076B4FF",
+    "highlight": "#E6B89CFF",
+    "text": "#CFCFCFFF",
+    "icon": "#D4D4D4C0",
+    "toggle": "#545454C5",
+    "border": "#3A3A3AFF",
+    "stripes": "quiet",      // or "accent": the stripes beside window section titles
+    "hover": "text"          // or "highlight": hovered text and icons take the highlight color
+  },
+  "colors": {                // what the theme wants different from the palette
+    "AccentColorLight": "#99ABC2FF",                               // ColorHelper field
     "UserInterfaceController.HoverTipBackColorDefault": "#141414FF", // static field of another class
     "SelectionPanel.HotspotBackColor": "#141414FF"                 // a control's own color
   }
 }
 ```
 
+- **Palette:** nine colors and two switches. The mod derives about 50 colors from them, using the same rules as the editor:
+  - `base`: the main background, the rows behind the selected object and the label boxes;
+  - `panel`: panels and windows; headers, sections, popups and tooltips are lighter steps of it;
+  - `button`: buttons and tabs, with their hover and disabled steps;
+  - `accent`: the accent and its shades;
+  - `highlight`: the dropdown arrow on hover and badges, plus all hovered text and icons with `"hover": "highlight"`;
+  - `text`: text, with title, hover and dimmed steps;
+  - `icon`: icons on buttons;
+  - `toggle`: buttons turned on;
+  - `border`: same as `Borders`.
+
+  Lightness steps are in HSL points, so a tinted panel keeps its hue. Every key in `colors` wins over the palette. A theme without `palette` works as before. The log says how many colors came from the palette.
 - **Colors:** `#RRGGBB` keeps the field's original transparency, and `#RRGGBBAA` sets the transparency too. `//` comments and trailing commas are accepted.
 - **Accepted keys:**
   - any `Color` field of `DistantWorlds.Types.ColorHelper`, by name (listed in the dumps in `reference\`);
@@ -98,6 +123,7 @@ The easiest way is the editor, online at **https://xupisco.github.io/dw2-uitheme
   - `SectionHeaderPanel.TitleLineColor`: the line under a section panel's title (RESOURCES...), which the game draws with `ForeColorDark`;
   - `TableFrameColor`: the frame and grid of boxed tables (the summary under a section title, the boxes in the empire relation window), a fixed light gray at 40% in the game;
   - `SelectionPanel.FrameColor`: the frame of the selected object window, which the game draws with `MidColor`;
+  - `SelectionPanel.RowsBackColor`: the dark background behind the rows of the selected object window, a fixed `#000000F8` in the game;
   - `Borders`: one color for all borders and dividers (see below).
 - **Borders:** `Borders` fills in every border key the theme leaves out: `BorderColor`, `PopupListBorderColor`, `HoverInfoBorderColor`, the three dividers, `SectionHeaderPanel.OutlineColor`, `SectionHeaderPanel.TitleLineColor`, `TableFrameColor` and `SelectionPanel.FrameColor`. Its alpha is the opacity of all of them. Set `Borders` once and add only the keys that should differ. In the editor these rows have an "auto (= Borders)" box.
 - **Accent shades:** if `AccentColorMid`, `AccentColorDark`, `AccentColorMidDark` and `AccentColorVeryDark` are missing, the mod derives them from `AccentColor` (× 0.7, × 0.5, × 0.25, × 0.125), as the game does.
@@ -128,7 +154,8 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 |---|---|
 | `Entry.cs` | Mod entry points (`Mod` for the game's loader, `Entry` for the launcher), reading options and installing the patches |
 | `Themes.cs` | Loads themes, applies them after each `SetColorScheme`, restores extra fields, shortcuts, on-screen message, tooltip background and `opaqueTooltips` |
-| `LiveRefresh.cs` | Keeps the color history and, in the `...Resolved` properties of `DWButton` and `DWControl`, swaps old copies for the current colors (theme switch with the game running) |
+| `LiveRefresh.cs` | Keeps the color history and, in the `...Resolved` properties of `DWButton` and `DWControl`, swaps old copies for the current colors, and rewrites the copies controls read straight from their fields (list selection and hover, panel backgrounds) on every theme application and again before each control draws, for controls made after it |
+| `Palette.cs` | Derives a theme's colors from its `palette` (same rules as the editor) |
 | `Overrides.cs` | Controls' own colors (`SelectionPanel.*`) via postfix on the `...Resolved` properties; logs the game's values |
 | `Outlines.cs` | Recolors single drawing calls: while one panel draws itself, the sub-tab outline (`SectionHeaderPanel.OutlineColor`), the line under the title (`SectionHeaderPanel.TitleLineColor`) and the selected object window's side gradient (`OverlayTintColor`) and frame (`SelectionPanel.FrameColor`); everywhere, the boxed tables' frame (`TableFrameColor`) |
 | `Diagnostics.cs` | Dumps, test colors and flags |
@@ -141,8 +168,11 @@ What each field paints is in the [screen map in FINDINGS.md](FINDINGS.md#mapa-da
 | `CalloutFix.cs` | Galaxy origin and divisor for the system summary's line to the map |
 | `PanelOpacity.cs` | Panel opacity: preview windows, panel opacity targets, menu sections, background alphas, gradient underlay, selected object window bands |
 | `FontSwap.cs` | Font: dynamic fonts from a .ttf in place of the game's bitmap fonts |
+| `NoFades.cs` | Disable fade animations: opacity reaches its target in one update |
 | `MenuButtons.cs` | Main menu buttons keep the theme's colors over Settings Keeper's recolor |
 | `OpacityProbe.cs`, `PanelDrawProbe.cs` | `opacity.flag`, `paneldraw.flag`, `drawall.flag`: what makes a panel see-through |
+| `RegionProbe.cs` | `region.flag` (`x y w h`): one frame of draws over a screen region, in order, with blend states and render targets |
+| `ControlProbe.cs` | `controls.flag` (type names): every live control of those types with its visibility, opacity and color fields |
 | `ClickProbe.cs` | `clicks.flag`: records mouse and selection calls |
 | `CalloutProbe.cs` | `callouts.flag`: records the system summary's line |
 | `HoverProbe.cs` | `hover.flag`: records how the hovered system is picked |

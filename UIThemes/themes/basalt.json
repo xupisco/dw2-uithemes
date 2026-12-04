@@ -1,52 +1,33 @@
 {
-  // Made in the theme editor: dark neutral panels, steel-blue accent, quiet gray selection.
-  // AccentColorMid/Dark/MidDark/VeryDark are derived from AccentColor.
+  // Dark neutral panels, steel-blue accent, quiet gray selection.
+  // The palette gives every color; "colors" only lists what Basalt wants different from it.
+  // Made in the theme editor (tools\theme-editor.html).
   "name": "Basalt",
   "opaqueTooltips": true,
+  "palette": {
+    "base": "#0C0C0CFF",
+    // Its alpha is how see-through the panels are (F0 is the game's, FF solid).
+    "panel": "#121212F0",
+    "button": "#232323FF",
+    "accent": "#5076B4FF",
+    "highlight": "#E6B89CFF",
+    "text": "#CFCFCFFF",
+    "icon": "#D4D4D4C0",
+    "toggle": "#545454C5",
+    "border": "#3A3A3AFF",
+    "stripes": "quiet",
+    "hover": "text"
+  },
   "colors": {
-    "BackColor": "#0C0C0CFF",
-    "BackColorLightTransparent": "#121212F0",
-    "BackColorLightTransparentLess": "#121212E0",
-    "BackColorLightTransparentMore": "#121212F8",
-    "DialogBackColor": "#121212FF",
-    "MainViewHeaderBackColor": "#121212F0",
-    "SectionHeaderBackgroundColor": "#242424FF",
-    "HeaderBackColor": "#1A1A1AFF",
-    "HeaderForeColor": "#DADADAFF",
-    "HeaderDecorationColor": "#2D2D2EFF",
-    "AccentColor": "#5076B4FF",
     "AccentColorLight": "#99ABC2FF",
     "AccentColorMainView": "#495988FF",
     "AccentColorMainViewBright": "#6C92D0FF",
-    "ButtonColor": "#232323FF",
-    "ButtonColorHover": "#2A2B2CFF",
-    "ButtonColorBright": "#252527FF",
-    "ButtonColorToggle": "#545454C5",
+    // A button turned on shows the accent on hover.
     "ButtonColorToggleHover": "#5076B4FF",
-    "ButtonColorText": "#CFCFCFFF",
-    "ButtonColorTextHover": "#F7F7F7FF",
-    "ButtonColorTextDisabled": "#5C5C5CFF",
-    "ButtonColorDropDownSelector": "#BDBDBDFF",
-    "ButtonColorDropDownSelectorHover": "#E6B89CFF",
-    "ButtonImageTintColor": "#D4D4D4C0",
-    "ForeColorHovered": "#EBEBEBFF",
-    "ForeColorDark": "#A3A3A3FF",
-    "BadgeTextColorHovered": "#E6B89CFF",
-    "PopupListBackColor": "#1C1C1CFA",
+    // Borders of the dropdown lists and of the info box: fainter than the others.
     "PopupListBorderColor": "#33333363",
-    "PopupListCurrentItemColor": "#4A4A4AFF",
-    "PopupListCurrentItemTextColor": "#FFFFFFFF",
-    "PopupListHighlightColor": "#2C2B2BFF",
-    "UserInterfaceController.HoverTipBackColorDefault": "#141414FF",
-    // Tooltips inside the selected-object window (game: #404040E8).
-    "SelectionPanel.HotspotBackColor": "#141414FF",
-    "HoverInfoBackColor": "#161616F2",
     "HoverInfoBorderColor": "#161616F2",
-    "BorderColor": "#333333FF",
-    "FaintBorderColor": "#2A2A2A80",
-    "OverlayTintColor": "#00000000",
-    // Every other border and divider (section tab, game button and map button dividers, the sub-tab outline,
-    // the line under a panel title, the frame of boxed tables): one quiet gray. BorderColor above stays darker.
-    "Borders": "#3A3A3AFF"
+    // No gradient on the sides of the panels.
+    "OverlayTintColor": "#00000000"
   }
 }

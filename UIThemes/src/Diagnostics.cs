@@ -15,7 +15,9 @@ namespace DW2UIThemes;
 /// clicks.flag the map's selection calls (ClickProbe), zoom.flag the map's zoom calls (ZoomProbe), elevation.flag the camera's tilt and its clamp (ElevationProbe),callouts.flag the system summary's line (CalloutProbe),
 /// hover.flag how the map picks the hovered system (HoverProbe), opacity.flag the see-through controls
 /// on screen (OpacityProbe), paneldraw.flag the see-through draws of the empire panel and
-/// the selected-object window, drawall.flag the big see-through draws anywhere (PanelDrawProbe).
+/// the selected-object window, drawall.flag the big see-through draws anywhere (PanelDrawProbe),
+/// region.flag ("x y w h") one frame of draws, blend states and render targets over a region (RegionProbe),
+/// controls.flag (type names) the color fields of the live controls of those types (ControlProbe).
 /// With the DumpColors option, every scheme change is dumped to scheme-n.json.
 /// </summary>
 internal static class Diagnostics
@@ -103,9 +105,21 @@ internal static class Diagnostics
         {
             OpacityProbe.Run();
         }
-        if (TakeFlag("paneldraw.flag"))
+        string panelDraw = Path.Combine(Core.OutDir, "paneldraw.flag");
+        if (File.Exists(panelDraw))
         {
-            PanelDrawProbe.Start(all: false);
+            try
+            {
+                PanelDrawProbe.Opaque = File.ReadAllText(panelDraw).Contains("opaque", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (IOException)
+            {
+                PanelDrawProbe.Opaque = false;
+            }
+            if (TakeFlag("paneldraw.flag"))
+            {
+                PanelDrawProbe.Start(all: false);
+            }
         }
         string drawAll = Path.Combine(Core.OutDir, "drawall.flag");
         if (File.Exists(drawAll))
@@ -124,6 +138,41 @@ internal static class Diagnostics
             }
         }
         PanelDrawProbe.Check();
+        string regionFlag = Path.Combine(Core.OutDir, "region.flag");
+        if (File.Exists(regionFlag))
+        {
+            string text;
+            try
+            {
+                text = File.ReadAllText(regionFlag);
+            }
+            catch (IOException)
+            {
+                text = "";
+            }
+            if (TakeFlag("region.flag"))
+            {
+                RegionProbe.Start(text);
+            }
+        }
+        RegionProbe.Check();
+        string controlsFlag = Path.Combine(Core.OutDir, "controls.flag");
+        if (File.Exists(controlsFlag))
+        {
+            string text;
+            try
+            {
+                text = File.ReadAllText(controlsFlag);
+            }
+            catch (IOException)
+            {
+                text = "";
+            }
+            if (TakeFlag("controls.flag"))
+            {
+                ControlProbe.Run(text);
+            }
+        }
     }
 
     public static void Dump(string reason, int? scheme = null)

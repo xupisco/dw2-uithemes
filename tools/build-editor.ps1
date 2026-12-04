@@ -14,6 +14,8 @@ $base['UserInterfaceController.HoverTipTextColorDefault'] = '#D4D4D4FF'
 # SelectionPanel's own colors (logged from the game).
 $base['SelectionPanel.HotspotBackColor'] = '#404040E8'
 $base['SelectionPanel.SectionBackColor'] = '#18181880'
+# The background behind its rows: fixed in the game (paneldraw probe, 2026-12-04); a theme key since 0.8.2.
+$base['SelectionPanel.RowsBackColor'] = '#000000F8'
 # Dividers in the button strips: copies the containers make when created (ButtonColorText at that time,
 # and a fixed #606060), and the sub-tab outline (AccentColor). See FINDINGS.
 $base['EmpireSectionList.ForeColor'] = $base['ButtonColorText']
@@ -33,9 +35,8 @@ Get-ChildItem "$root\UIThemes\themes\*.json" | Sort-Object Name | ForEach-Object
     # Strip // comments (whole-line and trailing) before parsing.
     $text = (Get-Content $_ -Raw) -replace '(?m)^\s*//.*$', '' -replace '(?m)\s//[^"\r\n]*$', ''
     $theme = $text | ConvertFrom-Json
-    $colors = [ordered]@{}
-    $theme.colors.PSObject.Properties | ForEach-Object { $colors[$_.Name] = $_.Value }
-    $presets[$theme.name] = $colors
+    # The whole theme: the editor reads its palette, its colors and opaqueTooltips.
+    $presets[$theme.name] = $theme
 }
 
 $data = "const BASE = " + ($base | ConvertTo-Json -Compress) + ";`nconst PRESETS = " + ($presets | ConvertTo-Json -Compress -Depth 4) + ";"

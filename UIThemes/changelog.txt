@@ -5,6 +5,31 @@ UI Themes - changelog
   one of the mod's fonts. The game measures the selection's text on another
   thread while it draws, and the font's glyph cache could break; glyphs are
   now made one at a time.
+- Disable fade animations (a setting, off): panels and windows open and
+  close at once instead of fading in and out.
+- Panel opacity: an independent colony's panel beside the diplomacy list is
+  as dark as an empire's; it came out gray.
+- Switching themes in game also repaints the active section tab, the message
+  buttons turned on and the selected and hovered list items, which kept the
+  previous theme's accent until the interface was rebuilt.
+- Panel backgrounds that kept a copy of their color follow the theme too:
+  the economy panel's scroll area stayed the game's near-black even with a
+  theme from the start, and other panels kept the previous theme's
+  background after a switch.
+- Theme palette: a theme can give nine colors (base, panel, button, accent,
+  highlight, text, icon, toggle, border) and two switches in "palette", and
+  the mod derives every other color from them; "colors" then lists only what
+  the theme wants different. The panel color's alpha is how see-through the
+  panels are.
+- New theme key SelectionPanel.RowsBackColor: the dark background behind the
+  rows of the selected object window (fixed near-black in the game). The
+  palette makes it from base.
+- Basalt is now made from a palette. Small changes: slightly dimmer text, and
+  the rows background and label boxes take its base color.
+- Theme editor redone around the palette: a preview laid out like the game
+  (top-left menu, selected object window, messages, system summary, map
+  buttons) with a switch for each panel; every color follows the palette or is
+  set by hand; Snap to palette drops the overrides that barely differ.
 
 0.8.1 (2026-12-03)
 - System summary: the icons that open above a group ("15" ships) stay inside

@@ -27,7 +27,20 @@ internal static class PanelOpacity
     private const byte MaxDarkChannel = 0x30;
 
     [ThreadStatic] private static int selectionDepth;
+    [ThreadStatic] private static int selectionPanelDepth;
+
+    /// <summary>
+    /// Theme key for the background behind the selected-object window's rows: the game fills it in black at 0.97
+    /// (#000000F8, PanelDrawProbe 2026-12-04), no color field. A palette gives it from "base".
+    /// </summary>
+    public const string RowsBackKey = "SelectionPanel.RowsBackColor";
+    private static Color? rowsBack;
+
+    /// <summary>Called whenever the theme changes.</summary>
+    public static void Use(Theme theme) =>
+        rowsBack = theme != null && theme.Colors.TryGetValue(RowsBackKey, out var hex) && Themes.TryParseColor(hex, 0xF8, out var c) ? c : null;
     private static bool gradientWarned;
+    private static readonly HashSet<(Color, Color)> gradientsLogged = new();
     private const float GamePreview = 0.8f;
     private const float GamePreviewHover = 0.9f;
 
@@ -51,7 +64,9 @@ internal static class PanelOpacity
             prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(GradientPrefix)));
         foreach (var m in AccessTools.GetDeclaredMethods(typeof(DrawingHelper)).Where(m => m.Name == nameof(DrawingHelper.FillRectangle)))
         {
-            h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(FillPrefix)));
+            // Named parameters, not __args: FillRectangle runs many times a frame, and __args is an array each call.
+            bool whole = m.GetParameters().Any(p => p.Name == "rectangle" && p.ParameterType.GetElementType() == typeof(Rectangle));
+            h.Patch(m, prefix: new HarmonyMethod(typeof(PanelOpacity), whole ? nameof(FillPrefixWhole) : nameof(FillPrefix)));
         }
         h.Patch(AccessTools.Method(typeof(DWControl), nameof(DWControl.SetTargetOpacity)),
             prefix: new HarmonyMethod(typeof(PanelOpacity), nameof(TargetPrefix)));
@@ -69,18 +84,34 @@ internal static class PanelOpacity
     /// <summary>
     /// Big panel backgrounds (the empire panel beside the diplomacy list, PanelDrawProbe 2026-11-30) are a
     /// FillRectangleGradient whose 1x256 texture fades out toward the bottom, so the map shows through there although
-    /// the panel's Opacity and BackColor are solid. Under such a gradient we lay the start color, as solid as the
-    /// setting asks. Small gradients (bars, headers) are left alone.
+    /// the panel's Opacity and BackColor are solid. Under such a gradient we lay its end color (color2), as solid as
+    /// the setting asks, and the gradient becomes that one color: its start color (color1) differs by panel (#131313
+    /// for an empire or pirates, #333333 for an independent colony, PanelDrawProbe 2026-12-04), and a colony's panel
+    /// came out gray. Small gradients (bars, headers) are left alone.
     /// </summary>
-    private static void GradientPrefix(SpriteBatch spriteBatch, object[] __args, Color color1)
+    private static void GradientPrefix(SpriteBatch spriteBatch, object[] __args, Color color1, Color color2)
     {
         if (Strength <= 0f || __args.Length < 2 || __args[1] is not RectangleF r || r.Width < MinPanelSide || r.Height < MinPanelSide)
         {
             return;
         }
+        lastGradient = (r, color1, color2);
         try
         {
-            DrawingHelper.FillRectangle(spriteBatch, r, new Color(color1.R, color1.G, color1.B, (byte)Math.Round(255f * Strength)));
+            if (gradientsLogged.Count < 20 && gradientsLogged.Add((color1, color2)))
+            {
+                Log.Info($"Panel opacity: gradient background {r.Width:0}x{r.Height:0}, color1 {color1}, color2 {color2}: solid in color2.");
+            }
+            // The gradient itself in one color too: it draws a 1x256 ramp in color1 (solid at the top, fading down),
+            // then the same in color2 (PanelDrawProbe with "opaque", 2026-12-04). A colony's color1 is #333333, so
+            // its panel was gray at the top; an empire's is #131313, all but the same as color2. color1's own alpha
+            // is kept. Through __args: with __args in the prefix, Harmony writes the arguments back from that array,
+            // so a change made to a "ref color1" parameter is lost.
+            if (__args.Length > 2 && __args[2] is Color)
+            {
+                __args[2] = new Color(color2.R, color2.G, color2.B, color1.A);
+            }
+            DrawingHelper.FillRectangle(spriteBatch, r, new Color(color2.R, color2.G, color2.B, (byte)Math.Round(255f * Strength)));
         }
         catch (Exception e)
         {
@@ -98,15 +129,44 @@ internal static class PanelOpacity
     /// alternates dark see-through rows too. Those dark fills move toward solid; lighter ones (button backgrounds)
     /// keep theirs.
     /// </summary>
-    private static void FillPrefix(ref Color color)
+    /// <remarks>
+    /// Also the strip the same panels fill just above their gradient (22 px, the title's row) in the gradient's start
+    /// color: it takes the end color too, or a colony's panel keeps a gray band on top.
+    /// </remarks>
+    private static void FillPrefix(in RectangleF rectangle, ref Color color) => Fill(rectangle, ref color);
+
+    private static void FillPrefixWhole(in Rectangle rectangle, ref Color color) =>
+        Fill(new RectangleF(rectangle.X, rectangle.Y, rectangle.Width, rectangle.Height), ref color);
+
+    private static void Fill(RectangleF s, ref Color color)
     {
-        if (selectionDepth <= 0 || Strength <= 0f || color.A == 0 || color.A == 255
+        // The rows background of the selected-object window: black, nearly solid (the type and quality boxes are
+        // black at E0 and come from TextBackgroundLegibilityColor, a color field).
+        if (selectionPanelDepth > 0 && rowsBack is { } rb && color.R == 0 && color.G == 0 && color.B == 0 && color.A >= 0xF0 && color.A < 0xFF)
+        {
+            color = rb;
+        }
+        if (Strength <= 0f)
+        {
+            return;
+        }
+        var (g, c1, c2) = lastGradient;
+        if (g.Width > 0 && color.R == c1.R && color.G == c1.G && color.B == c1.B && (c1.R != c2.R || c1.G != c2.G || c1.B != c2.B)
+            && Math.Abs(s.X - g.X) <= 10f && s.Width >= g.Width - 10f && Math.Abs(s.Bottom - g.Y) <= 4f && s.Height <= 40f)
+        {
+            color = new Color(c2.R, c2.G, c2.B, color.A);
+            return;
+        }
+        if (selectionDepth <= 0 || color.A == 0 || color.A == 255
             || Math.Max(color.R, Math.Max(color.G, color.B)) > MaxDarkChannel)
         {
             return;
         }
         color = new Color(color.R, color.G, color.B, (byte)Math.Round(Lerp(color.A, 255f, Strength)));
     }
+
+    /// <summary>The last big gradient background drawn (its place and colors), for the strip above it.</summary>
+    private static (RectangleF Rect, Color Color1, Color Color2) lastGradient;
 
     /// <summary>
     /// A panel shown as a preview settles below full opacity: the leader's details while a character in the list is
@@ -164,20 +224,28 @@ internal static class PanelOpacity
     /// the Game Settings window, draw their labels first and then a dark see-through panel (#08080880) over the
     /// whole section, so a solid fill there hid the labels (0.7.1, 2026-11-30).
     /// </summary>
-    private static void SelectionRenderPrefix(DWControl __instance, out bool __state)
+    private static void SelectionRenderPrefix(DWControl __instance, out byte __state)
     {
-        __state = __instance is SelectionPanel || (__instance is CollapsiblePanelList && __instance.Name == MessageLogName);
-        if (__state)
+        __state = __instance is SelectionPanel ? (byte)2 : __instance is CollapsiblePanelList && __instance.Name == MessageLogName ? (byte)1 : (byte)0;
+        if (__state > 0)
         {
             selectionDepth++;
         }
+        if (__state == 2)
+        {
+            selectionPanelDepth++;
+        }
     }
 
-    private static Exception SelectionRenderFinalizer(Exception __exception, bool __state)
+    private static Exception SelectionRenderFinalizer(Exception __exception, byte __state)
     {
-        if (__state)
+        if (__state > 0)
         {
             selectionDepth--;
+        }
+        if (__state == 2)
+        {
+            selectionPanelDepth--;
         }
         return __exception;
     }

@@ -21,8 +21,11 @@ internal static class LiveRefresh
         (typeof(DWButton), "ButtonColorResolved", new[] { "ButtonColor" }),
         (typeof(DWButton), "ButtonColorHoverResolved", new[] { "ButtonColorHover" }),
         (typeof(DWButton), "ButtonColorDisabledResolved", new[] { "ButtonColorDisabled" }),
-        (typeof(DWButton), "ButtonColorToggleResolved", new[] { "ButtonColorToggle" }),
-        (typeof(DWButton), "ButtonColorToggleHoverResolved", new[] { "ButtonColorToggleHover" }),
+        // The active section tab (top left) and the message buttons turned on are toggles colored from the accent,
+        // not from ButtonColorToggle (Probe theme, 2026-12-04): they kept the old accent after a switch.
+        (typeof(DWButton), "ButtonColorToggleResolved", new[] { "ButtonColorToggle", "AccentColor", "AccentColorMid", "AccentColorDark" }),
+        (typeof(DWButton), "ButtonColorToggleHoverResolved", new[] { "ButtonColorToggleHover", "AccentColorLight", "AccentColor", "AccentColorMainViewBright" }),
+        (typeof(DWButton), "ButtonColorGradientResolved", new[] { "AccentColorDark", "AccentColorMid", "AccentColorMidDark", "AccentColorVeryDark" }),
         (typeof(DWButton), "ForeColorHoverResolved", new[] { "ButtonColorTextHover", "ForeColorHovered" }),
         (typeof(DWButton), "DropDownSelectorArrowColorResolved", new[] { "ButtonColorDropDownSelector" }),
         (typeof(DWButton), "DropDownSelectorArrowColorHoverResolved", new[] { "ButtonColorDropDownSelectorHover" }),
@@ -34,9 +37,38 @@ internal static class LiveRefresh
         (typeof(DWControl), "BorderColorResolved", new[] { "BorderColor", "FaintBorderColor", "PopupListBorderColor", "HoverInfoBorderColor" }),
         (typeof(DWControl), "DarkColorResolved", new[] { "DarkColor" }),
         (typeof(DWControl), "ShadowColorResolved", new[] { "ShadowColor" }),
-        (typeof(DWControl), "ListSelectionColorResolved", new[] { "ButtonColorToggle", "AccentColor", "AccentColorMid", "SelectionColor" }),
+        (typeof(DWControl), "ListSelectionColorResolved", new[] { "ButtonColorToggle", "AccentColor", "AccentColorMid", "AccentColorDark", "AccentColorMidDark", "SelectionColor" }),
+        (typeof(ScrollableList), "ForeColorHoveredResolved", new[] { "ForeColorHovered", "ButtonColorTextHover" }),
     };
 
+    /// <summary>
+    /// Copies a control reads straight from its fields, with no "...Resolved" property to patch: a list's selected
+    /// and hovered item (the selected one is AccentColorDark, the hovered one the accent; Probe theme, 2026-12-04),
+    /// and the background of panels such as the economy panel's ScrollablePanel, which drew the game's #080808
+    /// even with a theme from the start: panels made after the theme applied still get the game's colors, and their
+    /// Render reads BackColor itself (BackColorResolved was already remapped; control probe, 2026-12-04). These
+    /// fields are remapped as each control is drawn, so controls made or set up later are covered too.
+    /// </summary>
+    private static readonly string[] BackFields = { "BackColor", "BackColorLightTransparent", "BackColorLightTransparentLess", "BackColorLightTransparentMore", "DialogBackColor", "HeaderBackColor", "ButtonColor", "PopupListBackColor", "HoverInfoBackColor" };
+    private static readonly string[] SelectedItemFields = { "AccentColorDark", "AccentColorMid", "ButtonColorToggle", "AccentColor", "AccentColorMidDark" };
+    private static readonly string[] HoveredItemFields = { "AccentColor", "AccentColorMid", "ButtonColorBright", "ButtonColorHover", "AccentColorDark" };
+
+    private static readonly AccessTools.FieldRef<DWControl, Color> BackRef = AccessTools.FieldRefAccess<DWControl, Color>(nameof(DWControl.BackColor));
+    private static readonly AccessTools.FieldRef<ScrollableList, Color> SelectedItemRef = AccessTools.FieldRefAccess<ScrollableList, Color>(nameof(ScrollableList.SelectedItemColor));
+    private static readonly AccessTools.FieldRef<ScrollableList, Color> HoveredItemRef = AccessTools.FieldRefAccess<ScrollableList, Color>(nameof(ScrollableList.HoveredItemColor));
+
+    private static Dictionary<uint, Color> backMap = new(), selectedItemMap = new(), hoveredItemMap = new();
+    private static readonly List<WeakReference<DWControl>> controls = new();
+    private static readonly object controlsLock = new();
+
+    /// <summary>The controls alive now (for ControlProbe).</summary>
+    public static List<DWControl> Controls()
+    {
+        lock (controlsLock)
+        {
+            return controls.Select(w => w.TryGetTarget(out var c) ? c : null).Where(c => c != null).ToList();
+        }
+    }
     private static readonly Dictionary<string, FieldInfo> HelperFields = typeof(ColorHelper)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(f => f.FieldType == typeof(Color))
@@ -65,7 +97,26 @@ internal static class LiveRefresh
             harmony.Patch(getter, postfix: postfix);
             patched++;
         }
-        Log.Info($"Live refresh: {patched} color properties patched.");
+        int ctors = 0;
+        // Every control runs one of DWControl's constructors.
+        foreach (var ctor in AccessTools.GetDeclaredConstructors(typeof(DWControl)).Where(c => !c.IsStatic))
+        {
+            harmony.Patch(ctor, postfix: new HarmonyMethod(typeof(LiveRefresh), nameof(TrackControl)));
+            ctors++;
+        }
+        foreach (var m in AccessTools.GetDeclaredMethods(typeof(DWControl)).Where(m => m.Name == "OnRender"))
+        {
+            harmony.Patch(m, prefix: new HarmonyMethod(typeof(LiveRefresh), nameof(RenderPrefix)));
+        }
+        Log.Info($"Live refresh: {patched} color properties patched, controls tracked from {ctors} constructor(s).");
+    }
+
+    private static void TrackControl(DWControl __instance)
+    {
+        lock (controlsLock)
+        {
+            controls.Add(new WeakReference<DWControl>(__instance));
+        }
     }
 
     /// <summary>Called after the game's colors and again after the theme's, on every scheme application.</summary>
@@ -93,24 +144,7 @@ internal static class LiveRefresh
             {
                 continue;
             }
-            var map = new Dictionary<uint, Color>();
-            foreach (var name in fields)
-            {
-                if (!HelperFields.TryGetValue(name, out var field) || !history.TryGetValue(name, out var values))
-                {
-                    continue;
-                }
-                var now = (Color)field.GetValue(null);
-                uint nowPacked = Pack(now);
-                foreach (uint old in values)
-                {
-                    // First field in the list wins when two fields shared an old value.
-                    if (old != nowPacked && !map.ContainsKey(old))
-                    {
-                        map[old] = now;
-                    }
-                }
-            }
+            var map = BuildMap(fields);
             if (map.Count > 0)
             {
                 next[getter] = map;
@@ -118,10 +152,84 @@ internal static class LiveRefresh
             }
         }
         maps = next;
+        backMap = BuildMap(BackFields);
+        selectedItemMap = BuildMap(SelectedItemFields);
+        hoveredItemMap = BuildMap(HoveredItemFields);
         active = next.Count > 0;
-        Log.Info($"Live refresh: {entries} old colors mapped to the current ones.");
+        int changed = RefreshControls();
+        Log.Info($"Live refresh: {entries} old colors mapped to the current ones; {changed} control colors updated.");
     }
 
+    /// <summary>Old packed value → current color, over the given ColorHelper fields (the first field wins a tie).</summary>
+    private static Dictionary<uint, Color> BuildMap(string[] fields)
+    {
+        var map = new Dictionary<uint, Color>();
+        foreach (var name in fields)
+        {
+            if (!HelperFields.TryGetValue(name, out var field) || !history.TryGetValue(name, out var values))
+            {
+                continue;
+            }
+            var now = (Color)field.GetValue(null);
+            uint nowPacked = Pack(now);
+            foreach (uint old in values)
+            {
+                if (old != nowPacked && !map.ContainsKey(old))
+                {
+                    map[old] = now;
+                }
+            }
+        }
+        return map;
+    }
+
+    /// <summary>Writes the current colors into the copied fields of every control alive now; drops the dead ones.</summary>
+    private static int RefreshControls()
+    {
+        int changed = 0;
+        lock (controlsLock)
+        {
+            controls.RemoveAll(w => !w.TryGetTarget(out _));
+            foreach (var weak in controls)
+            {
+                if (weak.TryGetTarget(out var control))
+                {
+                    changed += Remap(control);
+                }
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>Before a control draws itself: its copies again, for controls made or set up after the theme.</summary>
+    private static void RenderPrefix(DWControl __instance)
+    {
+        if (active && __instance != null)
+        {
+            Remap(__instance);
+        }
+    }
+
+    private static int Remap(DWControl control)
+    {
+        int changed = Remap(ref BackRef(control), backMap);
+        if (control is ScrollableList list)
+        {
+            changed += Remap(ref SelectedItemRef(list), selectedItemMap);
+            changed += Remap(ref HoveredItemRef(list), hoveredItemMap);
+        }
+        return changed;
+    }
+
+    private static int Remap(ref Color color, Dictionary<uint, Color> map)
+    {
+        if (map.Count > 0 && map.TryGetValue(Pack(color), out var current))
+        {
+            color = current;
+            return 1;
+        }
+        return 0;
+    }
     private static void ResolvedPostfix(ref Color __result, MethodBase __originalMethod)
     {
         if (!active)

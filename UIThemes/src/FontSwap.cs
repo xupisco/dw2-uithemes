@@ -46,7 +46,14 @@ internal static class FontSwap
             prefix: new HarmonyMethod(typeof(FontSwap), nameof(LoadPrefix)));
         h.Patch(AccessTools.Method(typeof(DistantWorlds.Types.FontManager), nameof(DistantWorlds.Types.FontManager.Initialize)),
             postfix: new HarmonyMethod(typeof(FontSwap), nameof(InitializePostfix)));
-        InstallGlyphLock(h);
+        try
+        {
+            InstallGlyphLock(h);
+        }
+        catch (Exception e)
+        {
+            Log.Error("Font swap: glyphs could not be locked between threads: " + e);
+        }
     }
 
     /// <summary>
@@ -62,9 +69,12 @@ internal static class FontSwap
 
     private static void InstallGlyphLock(Harmony h)
     {
+        // By name among the declared methods: AccessTools.Method("PreGenerateGlyphs") throws AmbiguousMatchException
+        // (0.8.2's first build), and that took the whole Font install down with it.
         var runtimeFont = AccessTools.TypeByName("Stride.Graphics.Font.RuntimeRasterizedSpriteFont");
-        var methods = new[] { AccessTools.Method(runtimeFont, "GetGlyph"), AccessTools.Method(runtimeFont, "PreGenerateGlyphs") };
-        if (runtimeFont == null || methods.Any(m => m == null))
+        var methods = runtimeFont == null ? new List<MethodInfo>()
+            : AccessTools.GetDeclaredMethods(runtimeFont).Where(m => m.Name is "GetGlyph" or "PreGenerateGlyphs" && !m.IsAbstract).ToList();
+        if (!methods.Any(m => m.Name == "GetGlyph") || !methods.Any(m => m.Name == "PreGenerateGlyphs"))
         {
             Log.Warn("Font swap: Stride's dynamic font is not as expected; glyphs are not locked between threads.");
             return;
@@ -74,6 +84,7 @@ internal static class FontSwap
             h.Patch(m, prefix: new HarmonyMethod(typeof(FontSwap), nameof(GlyphEnter)),
                 finalizer: new HarmonyMethod(typeof(FontSwap), nameof(GlyphExit)));
         }
+        Log.Info($"Font swap: glyphs locked between threads ({string.Join(", ", methods.Select(m => m.Name + "(" + m.GetParameters().Length + ")"))}).");
     }
 
     private static void GlyphEnter(out bool __state)
