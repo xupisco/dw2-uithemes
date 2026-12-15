@@ -88,23 +88,6 @@
       "reviewed": "2026-12-02"
     },
     {
-      "target": "DistantWorlds.Types.DrawingHelper:DrawStringDropShadow(Stride.Graphics.SpriteBatch,System.String,Stride.Graphics.SpriteFont,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Vector2)",
-      "partner": "Settings Keeper",
-      "self": {
-        "hash": "4abced4f6fe3",
-        "facts": [
-          "prefix | changes-args | prio 400 | before [] | after [] | (ref Stride.Core.Mathematics.Color shadowColor) -> System.Void"
-        ]
-      },
-      "other": {
-        "hash": "efea37e9f65c",
-        "facts": [
-          "prefix | changes-args | prio 400 | before [] | after [] | (ref System.String text) -> System.Void"
-        ]
-      },
-      "reviewed": "2026-12-02"
-    },
-    {
       "target": "DistantWorlds.Types.DrawingHelper:DrawStringDropShadow(Stride.Graphics.SpriteBatch,System.String,Stride.Graphics.SpriteFont,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Vector2,Stride.Core.Mathematics.Vector2,Stride.Graphics.TextAlignment)",
       "partner": "Settings Keeper",
       "self": {
@@ -189,6 +172,24 @@
         ]
       },
       "reviewed": "2026-12-02"
+    },
+    {
+      "target": "DistantWorlds.Types.DrawingHelper:DrawStringDropShadow(Stride.Graphics.SpriteBatch,System.String,Stride.Graphics.SpriteFont,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Color,Stride.Core.Mathematics.Vector2)",
+      "partner": "Settings Keeper",
+      "self": {
+        "hash": "4abced4f6fe3",
+        "facts": [
+          "prefix | changes-args | prio 400 | before [] | after [] | (ref Stride.Core.Mathematics.Color shadowColor) -> System.Void"
+        ]
+      },
+      "other": {
+        "hash": "7f38cfa7b2e6",
+        "facts": [
+          "prefix | changes-args | prio 400 | before [] | after [] | (System.String text, Stride.Graphics.SpriteFont font, ref Stride.Core.Mathematics.Vector2 position) -> System.Void",
+          "prefix | changes-args | prio 400 | before [] | after [] | (ref System.String text) -> System.Void"
+        ]
+      },
+      "reviewed": "2026-12-15"
     }
   ]
 }

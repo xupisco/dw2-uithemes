@@ -162,7 +162,7 @@ Atualizado em 2026-11-25.
 
 - [x] Painel ao lado da lista de diplomacia com a cor do dono no topo (`PanelOpacity.OwnerTint`); a 0.8.2 pintava todos de quase preto. Achado do Leandro, aprovado no jogo com os Rafa. Versão 0.9.0 (csproj, mod.json, changelog, README). (2026-12-15)
 - [ ] Ver no jogo um segundo império colorido e uma colônia independente.
-- [ ] Push e publicação na Workshop.
+- [x] Install (DLL 0.9.0.0), jogada uma vez, push e **publicada na Workshop**, assinada, só na Steam. O launcher renovou no `hooks.json` a claim com o Settings Keeper em `DrawStringDropShadow` (ele ganhou um prefixo que muda a posição do texto; o nosso só muda a cor da sombra), trazido para `UIThemes`; os outros manifestos ficaram iguais. (2026-12-15)
 
 ## Perguntas em aberto
 
