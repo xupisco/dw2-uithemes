@@ -1,5 +1,12 @@
 UI Themes - changelog
 
+0.9.0 (2026-12-15)
+- Panel opacity: the details panel beside the diplomacy list shows its
+  owner's color again, from the top down into the panel's dark background,
+  and stays solid. 0.8.2 painted them all in the same near-black. Very dark
+  colors are raised enough to show and bright ones kept dark; gray owners
+  (pirates, independent colonies) stay close to the theme's tone.
+
 0.8.2 (2026-12-04)
 - Font: fixed a crash after selecting ships by dragging (Ctrl + drag) with
   one of the mod's fonts. The game measures the selection's text on another

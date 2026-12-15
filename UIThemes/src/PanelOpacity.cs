@@ -85,9 +85,10 @@ internal static class PanelOpacity
     /// Big panel backgrounds (the empire panel beside the diplomacy list, PanelDrawProbe 2026-11-30) are a
     /// FillRectangleGradient whose 1x256 texture fades out toward the bottom, so the map shows through there although
     /// the panel's Opacity and BackColor are solid. Under such a gradient we lay its end color (color2), as solid as
-    /// the setting asks, and the gradient becomes that one color: its start color (color1) differs by panel (#131313
-    /// for an empire or pirates, #333333 for an independent colony, PanelDrawProbe 2026-12-04), and a colony's panel
-    /// came out gray. Small gradients (bars, headers) are left alone.
+    /// the setting asks. Its start color (color1) is the owner's, darkened by the game (#0B1416 for an empire,
+    /// #131313 for pirates, #333333 for an independent colony): the gradient starts in <see cref="OwnerTint"/> of it.
+    /// (0.8.2 painted everything in color2, taking the colony's gray for a defect, and every owner's color was
+    /// lost.) Small gradients (bars, headers) are left alone.
     /// </summary>
     private static void GradientPrefix(SpriteBatch spriteBatch, object[] __args, Color color1, Color color2)
     {
@@ -95,21 +96,20 @@ internal static class PanelOpacity
         {
             return;
         }
-        lastGradient = (r, color1, color2);
+        var tint = OwnerTint(color1, color2);
+        lastGradient = (r, color1, tint);
         try
         {
             if (gradientsLogged.Count < 20 && gradientsLogged.Add((color1, color2)))
             {
-                Log.Info($"Panel opacity: gradient background {r.Width:0}x{r.Height:0}, color1 {color1}, color2 {color2}: solid in color2.");
+                Log.Info($"Panel opacity: gradient background {r.Width:0}x{r.Height:0}, color1 {color1}, color2 {color2}: solid, from {tint} at the top.");
             }
-            // The gradient itself in one color too: it draws a 1x256 ramp in color1 (solid at the top, fading down),
-            // then the same in color2 (PanelDrawProbe with "opaque", 2026-12-04). A colony's color1 is #333333, so
-            // its panel was gray at the top; an empire's is #131313, all but the same as color2. color1's own alpha
-            // is kept. Through __args: with __args in the prefix, Harmony writes the arguments back from that array,
-            // so a change made to a "ref color1" parameter is lost.
+            // color1's ramp is solid at the top and fades down, over the solid color2. color1's own alpha is kept.
+            // Through __args: with __args in the prefix, Harmony writes the arguments back from that array, so a
+            // change made to a "ref color1" parameter is lost.
             if (__args.Length > 2 && __args[2] is Color)
             {
-                __args[2] = new Color(color2.R, color2.G, color2.B, color1.A);
+                __args[2] = new Color(tint.R, tint.G, tint.B, color1.A);
             }
             DrawingHelper.FillRectangle(spriteBatch, r, new Color(color2.R, color2.G, color2.B, (byte)Math.Round(255f * Strength)));
         }
@@ -123,6 +123,26 @@ internal static class PanelOpacity
         }
     }
 
+    private const float NeutralLift = 10f;
+    private const float TintLift = 44f;
+
+    /// <summary>
+    /// The top color of an owner's panel: the owner's hue at a set brightness above the panel's own color, so a
+    /// near-black empire color still shows and a bright one stays a dark background. The less color the owner has,
+    /// the closer to the panel's own color, slightly lighter: gray owners (pirates, independents) stay in the
+    /// theme's tone.
+    /// </summary>
+    internal static Color OwnerTint(Color owner, Color panel)
+    {
+        float max = Math.Max(owner.R, Math.Max(owner.G, owner.B));
+        float min = Math.Min(owner.R, Math.Min(owner.G, owner.B));
+        // How much color there is; a nearly black owner's hue is rounding noise, so it counts for less.
+        float hue = max <= 0f ? 0f : Math.Min(1f, (max - min) / max * 1.5f) * Math.Min(1f, max / 12f);
+        float scale = max <= 0f ? 0f : (Math.Max(panel.R, Math.Max(panel.G, panel.B)) + TintLift) / max;
+        byte Mix(byte o, byte p) => (byte)Math.Clamp(MathF.Round(Lerp(p + NeutralLift, o * scale, hue)), 0f, 255f);
+        return new Color(Mix(owner.R, panel.R), Mix(owner.G, panel.G), Mix(owner.B, panel.B), (byte)255);
+    }
+
     /// <summary>
     /// The selected-object window draws its rows over the object's picture: dark see-through bands (black at 0.88
     /// behind the type and quality lines, gray at 0.5 on alternate rows); the message log list (CollapsiblePanelList)
@@ -131,7 +151,7 @@ internal static class PanelOpacity
     /// </summary>
     /// <remarks>
     /// Also the strip the same panels fill just above their gradient (22 px, the title's row) in the gradient's start
-    /// color: it takes the end color too, or a colony's panel keeps a gray band on top.
+    /// color: it takes the same tint as the gradient's top.
     /// </remarks>
     private static void FillPrefix(in RectangleF rectangle, ref Color color) => Fill(rectangle, ref color);
 
@@ -150,11 +170,11 @@ internal static class PanelOpacity
         {
             return;
         }
-        var (g, c1, c2) = lastGradient;
-        if (g.Width > 0 && color.R == c1.R && color.G == c1.G && color.B == c1.B && (c1.R != c2.R || c1.G != c2.G || c1.B != c2.B)
+        var (g, c1, tint) = lastGradient;
+        if (g.Width > 0 && color.R == c1.R && color.G == c1.G && color.B == c1.B
             && Math.Abs(s.X - g.X) <= 10f && s.Width >= g.Width - 10f && Math.Abs(s.Bottom - g.Y) <= 4f && s.Height <= 40f)
         {
-            color = new Color(c2.R, c2.G, c2.B, color.A);
+            color = new Color(tint.R, tint.G, tint.B, color.A);
             return;
         }
         if (selectionDepth <= 0 || color.A == 0 || color.A == 255
@@ -165,8 +185,8 @@ internal static class PanelOpacity
         color = new Color(color.R, color.G, color.B, (byte)Math.Round(Lerp(color.A, 255f, Strength)));
     }
 
-    /// <summary>The last big gradient background drawn (its place and colors), for the strip above it.</summary>
-    private static (RectangleF Rect, Color Color1, Color Color2) lastGradient;
+    /// <summary>The last big gradient background drawn (its place, the game's start color and ours), for the strip above it.</summary>
+    private static (RectangleF Rect, Color Color1, Color Tint) lastGradient;
 
     /// <summary>
     /// A panel shown as a preview settles below full opacity: the leader's details while a character in the list is

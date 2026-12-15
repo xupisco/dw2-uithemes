@@ -158,6 +158,12 @@ Atualizado em 2026-11-25.
 - [ ] O tema Minimal do Leandro fica só local (pasta pessoal) por enquanto.
 - [ ] Ideias anotadas, não pedidas: `FaintBorderColor` usar o alpha da `border` (hoje `80` fixo); chave para a moldura vermelha fixa `#F00A0A` do grupo de localização no painel do personagem. O degradê dos botões ficou de lado (ver FINDINGS).
 
+### 0.9.0 (2026-12-15)
+
+- [x] Painel ao lado da lista de diplomacia com a cor do dono no topo (`PanelOpacity.OwnerTint`); a 0.8.2 pintava todos de quase preto. Achado do Leandro, aprovado no jogo com os Rafa. Versão 0.9.0 (csproj, mod.json, changelog, README). (2026-12-15)
+- [ ] Ver no jogo um segundo império colorido e uma colônia independente.
+- [ ] Push e publicação na Workshop.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
