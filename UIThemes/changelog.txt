@@ -1,5 +1,10 @@
 UI Themes - changelog
 
+0.10.0 (2026-12-18)
+- Lone Pirate: the frames around the bottom-right ship buttons follow the
+  theme's borders (they stayed the game's gray). New key
+  ShipStatusPanel.FrameColor; themes without it take Borders.
+
 0.9.0 (2026-12-15)
 - Panel opacity: the details panel beside the diplomacy list shows its
   owner's color again, from the top down into the panel's dark background,

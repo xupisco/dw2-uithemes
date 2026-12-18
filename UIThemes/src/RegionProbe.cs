@@ -270,7 +270,7 @@ internal static class RegionProbe
             string tex = texture == null ? "no texture" : $"{texture.Name ?? "texture"} {texture.Width}x{texture.Height}";
             string From() => string.Join(" <- ", new StackTrace(3, false).GetFrames()
                 .Select(f => f.GetMethod()).Where(m => m != null && m.DeclaringType?.Namespace?.StartsWith("DW2UIThemes") != true)
-                .Take(3).Select(m => $"{m.DeclaringType?.Name}.{m.Name}"));
+                .Where(m => m.DeclaringType?.Name is not ("DrawingHelper" or "SpriteBatch")).Take(10).Select(m => $"{m.DeclaringType?.Name}.{m.Name}"));
             if (dest is not { } d)
             {
                 string from = From();

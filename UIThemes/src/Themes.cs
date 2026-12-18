@@ -57,7 +57,7 @@ internal static class Themes
     {
         "BorderColor", "PopupListBorderColor", "HoverInfoBorderColor",
         "EmpireSectionList.ForeColor", "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor",
-        Outlines.Key, Outlines.TitleLineKey, Outlines.FrameKey, Outlines.SelectionFrameKey,
+        Outlines.Key, Outlines.TitleLineKey, Outlines.FrameKey, Outlines.SelectionFrameKey, Outlines.ShipFrameKey,
     };
 
     /// <summary>

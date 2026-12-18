@@ -522,6 +522,7 @@ const GROUPS = [
     ["EmpireSectionList.ForeColor", "Dividers between the section tabs at the top left (game: copy of ButtonColorText)"],
     ["AngledButtonStrip.ForeColor", "Dividers between the game buttons at the top right (game: copy of ButtonColorText)"],
     ["MapOverlayButtons.DarkColor", "Dividers between the map buttons at the bottom right"],
+    ["ShipStatusPanel.FrameColor", "Frames around the bottom-right ship buttons, Lone Pirate only (game: LightColor)"],
     ["SectionHeaderPanel.OutlineColor", "Outline around a section's sub-tabs, e.g. Exploration (game: AccentColor)"],
     ["SectionHeaderPanel.TitleLineColor", "Line under a section panel's title, e.g. RESOURCES (game: ForeColorDark)"],
     ["TableFrameColor", "Frame and grid of boxed tables: the summary under a section title, the boxes in the empire relation window (game: fixed light gray at 40%)"],
@@ -556,7 +557,7 @@ const SCHEME_FIELDS = ["DialogBackColor","MainViewHeaderBackColor","BackColorLig
 const SHADES = { AccentColorMid: 0.7, AccentColorDark: 0.5, AccentColorMidDark: 0.25, AccentColorVeryDark: 0.125 };
 // Filled in by the mod from "Borders" when a theme leaves them out (Themes.BorderKeys).
 const BORDERS = ["PopupListBorderColor", "HoverInfoBorderColor", "EmpireSectionList.ForeColor",
-  "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor", "SectionHeaderPanel.OutlineColor",
+  "AngledButtonStrip.ForeColor", "MapOverlayButtons.DarkColor", "ShipStatusPanel.FrameColor", "SectionHeaderPanel.OutlineColor",
   "SectionHeaderPanel.TitleLineColor", "TableFrameColor", "SelectionPanel.FrameColor"];
 const FIELDS = GROUPS.flatMap(g => g[1].map(f => f[0]));
 const STORE_KEY = "dw2-theme-editor-v2";

@@ -21,6 +21,7 @@ $base['SelectionPanel.RowsBackColor'] = '#000000F8'
 $base['EmpireSectionList.ForeColor'] = $base['ButtonColorText']
 $base['AngledButtonStrip.ForeColor'] = $base['ButtonColorText']
 $base['MapOverlayButtons.DarkColor'] = '#606060FF'
+$base['ShipStatusPanel.FrameColor'] = $base['LightColor']   # read live, Lone Pirate frames around the ship buttons
 $base['SectionHeaderPanel.OutlineColor'] = $base['AccentColor']
 # The line under a section panel's title (ForeColorDark) and the boxed tables' frame (fixed #C0C0C0 at 40%).
 $base['SectionHeaderPanel.TitleLineColor'] = $base['ForeColorDark']

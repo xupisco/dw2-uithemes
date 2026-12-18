@@ -124,9 +124,10 @@ The easiest way is the editor, online at **https://xupisco.github.io/dw2-uitheme
   - `SectionHeaderPanel.TitleLineColor`: the line under a section panel's title (RESOURCES...), which the game draws with `ForeColorDark`;
   - `TableFrameColor`: the frame and grid of boxed tables (the summary under a section title, the boxes in the empire relation window), a fixed light gray at 40% in the game;
   - `SelectionPanel.FrameColor`: the frame of the selected object window, which the game draws with `MidColor`;
+  - `ShipStatusPanel.FrameColor`: the frames around the bottom-right ship buttons (Lone Pirate only), which the game draws with `LightColor`;
   - `SelectionPanel.RowsBackColor`: the dark background behind the rows of the selected object window, a fixed `#000000F8` in the game;
   - `Borders`: one color for all borders and dividers (see below).
-- **Borders:** `Borders` fills in every border key the theme leaves out: `BorderColor`, `PopupListBorderColor`, `HoverInfoBorderColor`, the three dividers, `SectionHeaderPanel.OutlineColor`, `SectionHeaderPanel.TitleLineColor`, `TableFrameColor` and `SelectionPanel.FrameColor`. Its alpha is the opacity of all of them. Set `Borders` once and add only the keys that should differ. In the editor these rows have an "auto (= Borders)" box.
+- **Borders:** `Borders` fills in every border key the theme leaves out: `BorderColor`, `PopupListBorderColor`, `HoverInfoBorderColor`, the three dividers, `SectionHeaderPanel.OutlineColor`, `SectionHeaderPanel.TitleLineColor`, `TableFrameColor`, `SelectionPanel.FrameColor` and `ShipStatusPanel.FrameColor`. Its alpha is the opacity of all of them. Set `Borders` once and add only the keys that should differ. In the editor these rows have an "auto (= Borders)" box.
 - **Accent shades:** if `AccentColorMid`, `AccentColorDark`, `AccentColorMidDark` and `AccentColorVeryDark` are missing, the mod derives them from `AccentColor` (× 0.7, × 0.5, × 0.25, × 0.125), as the game does.
 - **Scheme fields:** set the 24 fields the game's schemes change (the editor always includes them), so the theme looks the same with any scheme. The log lists the missing ones.
 - Unknown keys and invalid colors log a warning, once per file.

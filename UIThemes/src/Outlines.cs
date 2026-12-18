@@ -29,6 +29,10 @@ namespace DW2UIThemes;
 /// SelectionPanel draws in MidColor, read live. MidColor also fills other things there (and the theme may
 /// not set it), so only rectangle outlines in that color, drawn by SelectionPanel itself, get
 /// "SelectionPanel.FrameColor".
+///
+/// Lone Pirate only: the frames around the bottom-right ship buttons are rectangle outlines that
+/// UserInterfaceController.DrawPostScene draws itself in LightColor, outside any control. Only rectangle outlines in
+/// that color drawn there directly (not by a control it renders) get "ShipStatusPanel.FrameColor".
 /// </summary>
 internal static class Outlines
 {
@@ -36,6 +40,7 @@ internal static class Outlines
     public const string TitleLineKey = "SectionHeaderPanel.TitleLineColor";
     public const string FrameKey = "TableFrameColor";
     public const string SelectionFrameKey = "SelectionPanel.FrameColor";
+    public const string ShipFrameKey = "ShipStatusPanel.FrameColor";
     private const string GradientKey = "OverlayTintColor";
 
     // The game's table frame: #C0C0C0 at 40% (drawn as #C0C0C060 once the panel's fade is applied).
@@ -44,14 +49,17 @@ internal static class Outlines
 
     [ThreadStatic] private static DWControl header;
     [ThreadStatic] private static bool headerIsSelection;
+    [ThreadStatic] private static bool inPostScene;
+    [ThreadStatic] private static int controlDepth;
     [ThreadStatic] private static int childDepth;
     private static Color? color;
     private static Color? titleLine;
     private static Color? frame;
     private static Color? gradient;
     private static Color? selectionFrame;
+    private static Color? shipFrame;
 
-    public static bool IsKnown(string key) => key is Key or TitleLineKey or FrameKey or SelectionFrameKey;
+    public static bool IsKnown(string key) => key is Key or TitleLineKey or FrameKey or SelectionFrameKey or ShipFrameKey;
 
     public static void Install(Harmony h)
     {
@@ -61,6 +69,9 @@ internal static class Outlines
             h.Patch(m, prefix: new HarmonyMethod(typeof(Outlines), nameof(HeaderPrefix)),
                 finalizer: new HarmonyMethod(typeof(Outlines), nameof(HeaderFinalizer)));
         }
+        h.Patch(AccessTools.Method(typeof(UserInterfaceController), nameof(UserInterfaceController.DrawPostScene)),
+            prefix: new HarmonyMethod(typeof(Outlines), nameof(PostScenePrefix)),
+            finalizer: new HarmonyMethod(typeof(Outlines), nameof(PostSceneFinalizer)));
         // Child controls render through OnRender; their drawing keeps its own colors.
         foreach (var m in AccessTools.GetDeclaredMethods(typeof(DWControl)).Where(m => m.Name == "OnRender"))
         {
@@ -83,6 +94,7 @@ internal static class Outlines
         titleLine = Read(theme, TitleLineKey);
         frame = Read(theme, FrameKey);
         selectionFrame = Read(theme, SelectionFrameKey);
+        shipFrame = Read(theme, ShipFrameKey);
         gradient = theme != null && theme.Colors.TryGetValue(GradientKey, out var g) && Themes.TryParseColor(g, 0, out var gc) ? gc : null;
     }
 
@@ -104,8 +116,24 @@ internal static class Outlines
         return __exception;
     }
 
+    private static void PostScenePrefix()
+    {
+        inPostScene = true;
+        controlDepth = 0;
+    }
+
+    private static Exception PostSceneFinalizer(Exception __exception)
+    {
+        inPostScene = false;
+        return __exception;
+    }
+
     private static void ChildPrefix(DWControl __instance)
     {
+        if (inPostScene)
+        {
+            controlDepth++;
+        }
         if (header != null && !ReferenceEquals(__instance, header))
         {
             childDepth++;
@@ -114,6 +142,10 @@ internal static class Outlines
 
     private static Exception ChildFinalizer(DWControl __instance, Exception __exception)
     {
+        if (inPostScene && controlDepth > 0)
+        {
+            controlDepth--;
+        }
         if (header != null && !ReferenceEquals(__instance, header) && childDepth > 0)
         {
             childDepth--;
@@ -166,6 +198,11 @@ internal static class Outlines
         if (selectionFrame is { } c && headerIsSelection && header != null && childDepth == 0 && SameRgb(color, ColorHelper.MidColor))
         {
             color = new Color(c.R, c.G, c.B, (byte)(color.A * c.A / 255));
+        }
+        else if (shipFrame is { } sf && inPostScene && controlDepth == 0 && header == null && SameRgb(color, ColorHelper.LightColor))
+        {
+            // Lone Pirate: the frames around the bottom-right ship buttons, drawn by the interface itself.
+            color = new Color(sf.R, sf.G, sf.B, (byte)(color.A * sf.A / 255));
         }
     }
 
