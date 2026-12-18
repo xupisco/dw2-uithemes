@@ -164,6 +164,11 @@ Atualizado em 2026-11-25.
 - [ ] Ver no jogo um segundo império colorido e uma colônia independente.
 - [x] Install (DLL 0.9.0.0), jogada uma vez, push e **publicada na Workshop**, assinada, só na Steam. O launcher renovou no `hooks.json` a claim com o Settings Keeper em `DrawStringDropShadow` (ele ganhou um prefixo que muda a posição do texto; o nosso só muda a cor da sombra), trazido para `UIThemes`; os outros manifestos ficaram iguais. (2026-12-15)
 
+### 0.10.0 (2026-12-18)
+
+- [x] Pirata Solitário: os dois contornos em volta dos botões da nave (baixo direito), desenhados pelo próprio `UserInterfaceController.DrawPostScene` em `LightColor`, seguem a borda do tema (`ShipStatusPanel.FrameColor`, vem de `Borders`). A sonda de região guarda até 10 chamadas. Achado do Leandro, aprovado no jogo. Install (DLL 0.10.0.0), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.3.0; manifestos e `hooks.json` instalados iguais aos do repositório. (2026-12-18)
+- [ ] Fora do mod, anotado: a tooltip da nave do Pirata Solitário sai sem fundo (retângulo com altura negativa) também sem mods, bug do jogo; o ícone descentralizado na barra de cima é do DW2R Galaxy View (`HotkeySymbolsFeature`).
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
