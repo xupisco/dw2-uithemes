@@ -25,13 +25,40 @@ namespace DW2UIThemes;
 /// drag); dragging the window's top or right edge, or the top right corner, resizes it; a right click on the button
 /// puts it back. Once moved or resized, an open list only hides the window if they overlap.
 ///
-/// Nothing is patched unless the option is on and DW2R-Comms is loaded. All of Comms is reached by name: if a
+/// The window and its button go behind the game's other windows too: Comms puts them at layers 28990 and 29000, over
+/// nearly everything (a dialog opened on top showed the chat through it, 2026-12-21).
+///
+/// The text size (option CommsTextSize, works on its own): CommsHud reads UserInterfaceHelper.FontSmall and
+/// FontSmallBold in Draw and DoScrollWheel, and measures its rows and wrapping from them; those reads go through
+/// SmallFont / SmallBoldFont, which give the game's font of the chosen size. The game's own fields are never
+/// changed: other threads measure text with them.
+///
+/// Nothing is patched unless one of the two options is on and DW2R-Comms is loaded. All of Comms is reached by name: if a
 /// version renames something, this logs it once and leaves Comms as it is.
 /// </summary>
 internal static class CommsWindow
 {
     /// <summary>From the settings ("MovableCommsWindow").</summary>
     public static bool Enabled;
+
+    /// <summary>From the settings ("CommsTextSize"): how many times the game's small text; 1 is as Comms draws it.</summary>
+    public static float TextScale { get; private set; } = 1f;
+
+    /// <summary>Game, Medium, Large or Extra large; null when it is none of them.</summary>
+    public static float? ParseTextSize(string name) => (name ?? "Game").Trim().ToLowerInvariant() switch
+    {
+        "" or "game" => 1f,
+        "medium" => 1.15f,
+        "large" => 1.3f,
+        "extra large" => 1.5f,
+        _ => null,
+    };
+
+    public static void SetTextScale(float scale)
+    {
+        TextScale = scale;
+        textRegular.Source = textBold.Source = null;
+    }
 
     private const string AssemblyName = "DW2R-Comms";
     private const int DragPixels = 5;
@@ -90,7 +117,7 @@ internal static class CommsWindow
     /// <summary>Every frame, from DWGame.Update: patches Comms once it is there, then the mouse.</summary>
     public static void Tick(DWGame game, InputManager input)
     {
-        if (!Enabled || failed || comms == null)
+        if ((!Enabled && TextScale == 1f) || failed || comms == null)
         {
             return;
         }
@@ -102,8 +129,13 @@ internal static class CommsWindow
                 return;
             }
         }
+        if (!Enabled)
+        {
+            return;
+        }
         try
         {
+            SetLayers();
             Mouse(game, input);
         }
         catch (Exception e)
@@ -155,6 +187,18 @@ internal static class CommsWindow
             catch (Exception e)
             {
                 Log.Warn("Comms window: the row tip keeps Comms' placement: " + e.Message);
+            }
+            // The text size; optional too.
+            try
+            {
+                mForget = Method(hudType, "ForgetLayout");
+                var fonts = new HarmonyMethod(typeof(CommsWindow), nameof(FontTranspiler));
+                h.Patch(draw, transpiler: fonts);
+                h.Patch(Method(hudType, "DoScrollWheel"), transpiler: fonts);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("Comms window: the text keeps Comms' size: " + e.Message);
             }
             patched = true;
             ApplyHeight(saved);
@@ -615,6 +659,91 @@ internal static class CommsWindow
         }
         catch
         {
+        }
+    }
+
+    // ---- text size
+
+    /// <summary>A game font and the one shown for it, looked up again when the game's changes (UI scale, font).</summary>
+    private sealed class SizedFont
+    {
+        public SpriteFont Source, Shown;
+    }
+
+    private static readonly SizedFont textRegular = new(), textBold = new();
+    private static MethodInfo mForget;
+
+    private static IEnumerable<CodeInstruction> FontTranspiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
+    {
+        var regular = AccessTools.Field(typeof(UserInterfaceHelper), nameof(UserInterfaceHelper.FontSmall));
+        var bold = AccessTools.Field(typeof(UserInterfaceHelper), nameof(UserInterfaceHelper.FontSmallBold));
+        int found = 0;
+        foreach (var c in instructions)
+        {
+            bool isBold = c.LoadsField(bold);
+            if (isBold || c.LoadsField(regular))
+            {
+                c.opcode = OpCodes.Call;
+                c.operand = AccessTools.Method(typeof(CommsWindow), isBold ? nameof(SmallBoldFont) : nameof(SmallFont));
+                found++;
+            }
+            yield return c;
+        }
+        if (found == 0)
+        {
+            Log.Warn($"Comms window: {original.Name} no longer reads the game's small font; its text keeps Comms' size.");
+        }
+    }
+
+    private static SpriteFont SmallFont() => Sized(textRegular, UserInterfaceHelper.FontSmall, false);
+    private static SpriteFont SmallBoldFont() => Sized(textBold, UserInterfaceHelper.FontSmallBold, true);
+
+    private static SpriteFont Sized(SizedFont cache, SpriteFont font, bool bold)
+    {
+        if (font == null || TextScale == 1f)
+        {
+            return font;
+        }
+        if (ReferenceEquals(cache.Source, font))
+        {
+            return cache.Shown;
+        }
+        cache.Source = font;
+        cache.Shown = font;
+        try
+        {
+            cache.Shown = DistantWorlds.Types.FontManager.SelectFont(font.Size * TextScale, bold) ?? font;
+            // Comms keeps each message's wrapped lines; they were measured with the old font.
+            if (fHud?.GetValue(null) is { } hud)
+            {
+                mForget?.Invoke(hud, null);
+            }
+            Log.Info($"Comms window: {(bold ? "bold " : "")}text size {font.Size:0.#} -> {cache.Shown.Size:0.#}.");
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Comms window: text size: " + e.Message);
+        }
+        return cache.Shown;
+    }
+
+    // ---- behind the other windows
+
+    /// <summary>
+    /// Measured with layers.flag (2026-12-21): the game's message dialog is at 20000, its menu buttons at the top right
+    /// at 13000, the selection panel at 5; other mods' widgets at 1000. LayerProbe can change it for the session.
+    /// </summary>
+    internal static float Layer = 5000f;
+
+    private static void SetLayers()
+    {
+        if (fHud.GetValue(null) is DWControl hud && hud.Layer != Layer)
+        {
+            hud.Layer = Layer;
+        }
+        if (fToggle.GetValue(null) is DWControl toggle && toggle.Layer != Layer + 10f)
+        {
+            toggle.Layer = Layer + 10f;
         }
     }
 

@@ -62,7 +62,7 @@ internal static class OpacityProbe
         }
     }
 
-    private static void AddFields(List<(string, DWControl)> roots, Type type, object instance)
+    internal static void AddFields(List<(string, DWControl)> roots, Type type, object instance)
     {
         var flags = BindingFlags.Public | BindingFlags.NonPublic | (instance == null ? BindingFlags.Static : BindingFlags.Instance);
         foreach (var f in type.GetFields(flags))

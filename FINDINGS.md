@@ -287,6 +287,11 @@ Temas em `UIThemes\probes\`, que não vão no pacote. Cada uma pinta campos susp
 - Protótipo com `segoeui.ttf`/`segoeuib.ttf`: o texto do jogo passou para Segoe UI. **confirmado** no jogo pelo usuário (2026-11-30).
 
 
+## Camadas das janelas (2026-12-21)
+
+- `DWControl.Layer` decide quem fica por cima (maior = na frente); trocar o valor de um controle já registrado vale no quadro seguinte. **confirmado** no jogo (Comms de 28990 para 5000, atrás do diálogo).
+- **medido** (`layers.flag`): `EmpireMessageDialog` 20000, `GameControlButtons` 13000, `SelectionPanel` 5; widgets de outros mods em 1000. `UserInterfaceController.PopupListLayer` é 30000. As outras telas (listas do império, diplomacia, projeto de nave) não foram medidas.
+
 ## Outros detalhes
 
 - O `HoverTip` tem cores por instância (`TitleColor`, `TextColor`, `ShadowColor`, `BackColor`), mas elas ficam zeradas. Um postfix no construtor não muda nada.

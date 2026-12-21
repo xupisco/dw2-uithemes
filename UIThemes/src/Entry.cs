@@ -129,6 +129,7 @@ internal static class Core
         float panelOpacity = 0f;
         bool noFades = false;
         bool commsWindow = false;
+        float commsText = 1f;
         string font = "Game", fontRegular = null, fontBold = null;
         try
         {
@@ -189,6 +190,17 @@ internal static class Core
                 && (nf.ValueKind == JsonValueKind.True || (nf.ValueKind == JsonValueKind.String && bool.TryParse(nf.GetString(), out bool nfb) && nfb));
             commsWindow = root.TryGetProperty("MovableCommsWindow", out var cw)
                 && (cw.ValueKind == JsonValueKind.True || (cw.ValueKind == JsonValueKind.String && bool.TryParse(cw.GetString(), out bool cwb) && cwb));
+            if (root.TryGetProperty("CommsTextSize", out var cts) && cts.ValueKind == JsonValueKind.String)
+            {
+                if (CommsWindow.ParseTextSize(cts.GetString()) is float scale)
+                {
+                    commsText = scale;
+                }
+                else
+                {
+                    Log.Warn($"Comms text size \"{cts.GetString()}\" is not one the mod knows; using the game's.");
+                }
+            }
             mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
                 && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
@@ -229,7 +241,8 @@ internal static class Core
         SmoothZoom.Enabled = smoothZoom;
         ViewUnlock.Enabled = unlockOnPan;
         CommsWindow.Enabled = commsWindow;
-        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")}; movable Comms window: {(commsWindow ? "on" : "off")} ({source}).");
+        CommsWindow.SetTextScale(commsText);
+        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")}; movable Comms window: {(commsWindow ? "on" : "off")}; Comms text x{commsText:0.##} ({source}).");
     }
 
     /// <summary>The game's brief on-screen message (theme name, toggles).</summary>

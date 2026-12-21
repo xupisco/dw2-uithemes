@@ -101,6 +101,7 @@ internal static class Diagnostics
             HoverProbe.Start();
         }
         HoverProbe.Check();
+        LayerProbe.Check();
         if (TakeFlag("opacity.flag"))
         {
             OpacityProbe.Run();
