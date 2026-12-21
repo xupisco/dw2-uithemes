@@ -314,6 +314,7 @@ internal static class CommsWindow
         }
 
         var toggle = fToggle.GetValue(null) as DWControl;
+        CheckButton(game, toggle);
         bool onToggle = toggle != null && toggle.Visible && Inside(toggle, mouse);
 
         if (drag == Drag.None && onToggle && input.IsMouseButtonPressed(MouseButton.Right) && Customized)
@@ -614,6 +615,30 @@ internal static class CommsWindow
         }
         catch
         {
+        }
+    }
+
+    // ---- the button's picture
+
+    private static object seenButton;
+
+    /// <summary>
+    /// The comms button sometimes shows without its picture. Not this patch: the game registers each Steam mod's
+    /// file system twice at start (DwModSupport.CreateVfsSteamModAsync, "A Virtual File Provider with the root path
+    /// /steam/<id>/ already exists" in SessionLog.txt and a crash dump per mod), and for some mods, different ones
+    /// each session, it then skips their content bundle (2026-12-21: Comms and five Refreshed Ship Textures). Comms'
+    /// picture is in its bundle. One line in the log says so when it happens.
+    /// </summary>
+    private static void CheckButton(DWGame game, DWControl toggle)
+    {
+        if (toggle is not DWButton b || ReferenceEquals(b, seenButton) || !b.Visible)
+        {
+            return;
+        }
+        seenButton = b;
+        if (b.Image == null)
+        {
+            Log.Warn("Comms window: the comms button has no picture: the game did not load Refreshed Comms' bundle this session (see SessionLog.txt, 'already exists'). Not caused by this mod; a restart usually brings it back.");
         }
     }
 
