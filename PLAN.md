@@ -169,6 +169,11 @@ Atualizado em 2026-11-25.
 - [x] Pirata Solitário: os dois contornos em volta dos botões da nave (baixo direito), desenhados pelo próprio `UserInterfaceController.DrawPostScene` em `LightColor`, seguem a borda do tema (`ShipStatusPanel.FrameColor`, vem de `Borders`). A sonda de região guarda até 10 chamadas. Achado do Leandro, aprovado no jogo. Install (DLL 0.10.0.0), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.3.0; manifestos e `hooks.json` instalados iguais aos do repositório. (2026-12-18)
 - [ ] Fora do mod, anotado: a tooltip da nave do Pirata Solitário sai sem fundo (retângulo com altura negativa) também sem mods, bug do jogo; o ícone descentralizado na barra de cima é do DW2R Galaxy View (`HotkeySymbolsFeature`).
 
+### 0.11.0 (2026-12-21)
+
+- [x] Janela do Refreshed Comms móvel e redimensionável (`CommsWindow.cs`, opção `MovableCommsWindow`, desligada por padrão): arrastar o botão move, borda de cima ou da direita redimensiona, clique direito devolve; só some atrás de uma lista do menu do império quando sobrepõe; a dica da nave abre para a esquerda quando sairia da tela; sem o Comms nada é patchado. Pedido ao autor do Comms na issue salemonz/DW2-Refreshed#2. Descrição encurtada para caber (7.942 caracteres).
+- [x] Install (DLL 0.11.0.0), jogada uma vez pelo launcher (sessão sem montagem dupla, 26/26 bundles), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.4.1. `mod.json`, `dw2modlauncher.json` e `hooks.json` instalados iguais aos do repositório.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
