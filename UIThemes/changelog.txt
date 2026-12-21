@@ -1,5 +1,13 @@
 UI Themes - changelog
 
+0.11.0 (2026-12-21)
+- Movable Comms window (new setting, off by default), for Refreshed Comms:
+  drag its comms button to move the chat window, drag the window's top or
+  right edge to resize it, right click the button to put it back. Moved
+  away, the window only hides behind an open empire list when they overlap,
+  and a line's ship tip opens to the left when it would leave the screen.
+  Without Refreshed Comms nothing is patched.
+
 0.10.0 (2026-12-18)
 - Lone Pirate: the frames around the bottom-right ship buttons follow the
   theme's borders (they stayed the game's gray). New key
