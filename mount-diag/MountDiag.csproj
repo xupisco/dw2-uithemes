@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Diagnostic only, never shipped: logs who mounts each Workshop mod's folder (the duplicate mount seen only when
+       the game is started by the DW2 Mod Launcher). Started with the game's own flag:
+       DistantWorlds2.exe with the low-level-inject flag naming MountDiag.dll!MountDiag.Entry.Init -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>MountDiag</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GameDir Condition="'$(GameDir)' == ''">D:\games\steam\steamapps\common\Distant Worlds 2</GameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+    <Reference Include="DistantWorlds.Types" HintPath="$(GameDir)\DistantWorlds.Types.dll" Private="false" />
+    <Reference Include="Stride.Core" HintPath="$(GameDir)\Stride.Core.dll" Private="false" />
+    <Reference Include="Stride.Core.IO" HintPath="$(GameDir)\Stride.Core.IO.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
