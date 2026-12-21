@@ -17,6 +17,9 @@
     {"key": "SmoothWheelZoom", "type": "bool", "label": "Smooth wheel zoom", "description": "The mouse wheel zooms the map smoothly toward the cursor, as Page Up and Page Down do, instead of a jump per notch. In game, Ctrl+Alt+W turns it on or off for the session.", "default": true},
     {"key": "UnlockViewOnPan", "type": "bool", "label": "Unlock view on pan", "description": "With the view locked on an item (Lock View on Selected), dragging the map with the left button or the keys that move the view (WASD by default) unlock it. Orbiting with the middle button and zooming keep the lock.", "default": true}
   ],
+  "Other mods": [
+    {"key": "MovableCommsWindow", "type": "bool", "label": "Movable Comms window", "description": "With Refreshed Comms: drag its comms button to move the chat window, and drag the window's top or right edge to resize it. A right click on the button puts it back. Moved away, the window only hides behind a list of the empire menu when it would overlap it. Without Refreshed Comms this does nothing.", "default": false}
+  ],
   "Developer": [
     {"key": "DumpColors", "type": "bool", "label": "Dump colors on scheme change", "description": "Writes every interface color to data\\Logs\\DW2UIThemes\\scheme-n.json each time the game applies a color scheme.", "default": false, "hidden": true}
   ]

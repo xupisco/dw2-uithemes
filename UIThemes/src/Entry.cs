@@ -109,6 +109,7 @@ internal static class Core
         Install("Panel opacity", PanelOpacity.Install);
         Install("Disable fade animations", NoFades.Install);
         Install("Font", FontSwap.Install);
+        Install("Movable Comms window", CommsWindow.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -127,6 +128,7 @@ internal static class Core
         bool unlockOnPan = true;
         float panelOpacity = 0f;
         bool noFades = false;
+        bool commsWindow = false;
         string font = "Game", fontRegular = null, fontBold = null;
         try
         {
@@ -185,6 +187,8 @@ internal static class Core
             }
             noFades = root.TryGetProperty("DisableFades", out var nf)
                 && (nf.ValueKind == JsonValueKind.True || (nf.ValueKind == JsonValueKind.String && bool.TryParse(nf.GetString(), out bool nfb) && nfb));
+            commsWindow = root.TryGetProperty("MovableCommsWindow", out var cw)
+                && (cw.ValueKind == JsonValueKind.True || (cw.ValueKind == JsonValueKind.String && bool.TryParse(cw.GetString(), out bool cwb) && cwb));
             mute = root.TryGetProperty("MuteWhenUnfocused", out var m)
                 && (m.ValueKind == JsonValueKind.True || (m.ValueKind == JsonValueKind.String && bool.TryParse(m.GetString(), out bool b) && b));
         }
@@ -224,7 +228,8 @@ internal static class Core
         MapPan.Enabled = keepSelection;
         SmoothZoom.Enabled = smoothZoom;
         ViewUnlock.Enabled = unlockOnPan;
-        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")} ({source}).");
+        CommsWindow.Enabled = commsWindow;
+        Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")}; movable Comms window: {(commsWindow ? "on" : "off")} ({source}).");
     }
 
     /// <summary>The game's brief on-screen message (theme name, toggles).</summary>
@@ -291,6 +296,7 @@ internal static class Core
                 SelectionHistory.MouseButtons(__instance, input);
             }
             SmoothZoom.Tick();
+            CommsWindow.Tick(__instance, input);
             Diagnostics.CheckFlags();
         }
         catch (Exception e)
