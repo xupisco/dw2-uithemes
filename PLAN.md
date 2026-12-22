@@ -174,6 +174,11 @@ Atualizado em 2026-11-25.
 - [x] Janela do Refreshed Comms móvel e redimensionável (`CommsWindow.cs`, opção `MovableCommsWindow`, desligada por padrão): arrastar o botão move, borda de cima ou da direita redimensiona, clique direito devolve; só some atrás de uma lista do menu do império quando sobrepõe; a dica da nave abre para a esquerda quando sairia da tela; sem o Comms nada é patchado. Pedido ao autor do Comms na issue salemonz/DW2-Refreshed#2. Descrição encurtada para caber (7.942 caracteres).
 - [x] Install (DLL 0.11.0.0), jogada uma vez pelo launcher (sessão sem montagem dupla, 26/26 bundles), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.4.1. `mod.json`, `dw2modlauncher.json` e `hooks.json` instalados iguais aos do repositório.
 
+### 0.12.0 (2026-12-21)
+
+- [x] Tamanho do texto da janela do Refreshed Comms (opção `CommsTextSize`: igual ao jogo, Medium, Large, Extra large) e a janela atrás dos painéis do jogo (`Layer` 0,2, botão 0,3; medido com a sonda `layers.flag`, ver FINDINGS). Aprovado no jogo.
+- [x] Install (DLL 0.12.0.0), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.5.0 e o Overview 0.12.0-beta. `mod.json`, `dw2modlauncher.json` e `hooks.json` instalados iguais aos do repositório.
+
 ## Perguntas em aberto
 
 - Como o launcher encontra a classe `Entry`? (Funciona, mas não sabemos a regra.)
