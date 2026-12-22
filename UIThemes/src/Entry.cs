@@ -110,6 +110,7 @@ internal static class Core
         Install("Disable fade animations", NoFades.Install);
         Install("Font", FontSwap.Install);
         Install("Movable Comms window", CommsWindow.Install);
+        Install("Overlay panel size", OverlayPanelSize.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -130,6 +131,7 @@ internal static class Core
         bool noFades = false;
         bool commsWindow = false;
         float commsText = 1f;
+        float overlayPanels = 0f;
         string font = "Game", fontRegular = null, fontBold = null;
         try
         {
@@ -154,6 +156,18 @@ internal static class Core
                     System.Globalization.CultureInfo.InvariantCulture, out float os))
                 {
                     panelOpacity = os;
+                }
+            }
+            if (root.TryGetProperty("OverlayPanelSize", out var op))
+            {
+                if (op.ValueKind == JsonValueKind.Number && op.TryGetSingle(out float opf))
+                {
+                    overlayPanels = opf;
+                }
+                else if (op.ValueKind == JsonValueKind.String && float.TryParse(op.GetString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float ops))
+                {
+                    overlayPanels = ops;
                 }
             }
             if (root.TryGetProperty("Font", out var fn) && fn.ValueKind == JsonValueKind.String)
@@ -242,6 +256,8 @@ internal static class Core
         ViewUnlock.Enabled = unlockOnPan;
         CommsWindow.Enabled = commsWindow;
         CommsWindow.SetTextScale(commsText);
+        OverlayPanelSize.Set(overlayPanels);
+        Log.Info($"Overlay panel size: {(OverlayPanelSize.Value <= 0f ? "Refreshed Galaxy and Overlays' own" : $"x{OverlayPanelSize.Value:0.##}")} ({source}).");
         Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")}; movable Comms window: {(commsWindow ? "on" : "off")}; Comms text x{commsText:0.##} ({source}).");
     }
 
@@ -310,6 +326,7 @@ internal static class Core
             }
             SmoothZoom.Tick();
             CommsWindow.Tick(__instance, input);
+            OverlayPanelSize.Tick();
             Diagnostics.CheckFlags();
         }
         catch (Exception e)

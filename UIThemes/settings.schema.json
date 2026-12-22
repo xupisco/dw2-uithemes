@@ -19,7 +19,8 @@
   ],
   "Other mods": [
     {"key": "MovableCommsWindow", "type": "bool", "label": "Movable Comms window", "description": "With Refreshed Comms: drag its comms button to move the chat window, and drag the window's top or right edge to resize it. A right click on the button puts it back. Moved away, the window only hides behind a list of the empire menu when it would overlap it. The chat also goes behind the game's other windows instead of over them. Without Refreshed Comms this does nothing.", "default": false},
-    {"key": "CommsTextSize", "type": "enum", "label": "Comms text size", "description": "With Refreshed Comms: the size of the text in its chat window. Game: as Refreshed Comms draws it. The rest of the interface keeps its size.", "options": ["Game", "Medium", "Large", "Extra large"], "default": "Game"}
+    {"key": "CommsTextSize", "type": "enum", "label": "Comms text size", "description": "With Refreshed Comms: the size of the text in its chat window. Game: as Refreshed Comms draws it. The rest of the interface keeps its size.", "options": ["Game", "Medium", "Large", "Extra large"], "default": "Game"},
+    {"key": "OverlayPanelSize", "type": "float", "label": "Overlay panel size", "description": "With Refreshed Galaxy and Overlays: a fixed size for its system badges and hover panels, whatever the game's User interface size. 0: its own size. 1.25: its Normal size before version 1.0.26. Values between 0 and 0.5 count as 0.5. Its symbols, rings and pings keep following its Overall overlay size. Requires a restart.", "min": 0, "max": 2, "default": 0}
   ],
   "Developer": [
     {"key": "DumpColors", "type": "bool", "label": "Dump colors on scheme change", "description": "Writes every interface color to data\\Logs\\DW2UIThemes\\scheme-n.json each time the game applies a color scheme.", "default": false, "hidden": true}
