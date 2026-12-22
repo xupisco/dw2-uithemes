@@ -289,8 +289,8 @@ Temas em `UIThemes\probes\`, que não vão no pacote. Cada uma pinta campos susp
 
 ## Camadas das janelas (2026-12-21)
 
-- `DWControl.Layer` decide quem fica por cima (maior = na frente); trocar o valor de um controle já registrado vale no quadro seguinte. **confirmado** no jogo (Comms de 28990 para 5000, atrás do diálogo).
-- **medido** (`layers.flag`): `EmpireMessageDialog` 20000, `GameControlButtons` 13000, `SelectionPanel` 5; widgets de outros mods em 1000. `UserInterfaceController.PopupListLayer` é 30000. As outras telas (listas do império, diplomacia, projeto de nave) não foram medidas.
+- `DWControl.Layer` decide quem fica por cima (maior = na frente); trocar o valor de um controle já registrado vale no quadro seguinte. **confirmado** no jogo (Comms de 28990 para 5000, atrás do diálogo de mensagem, mas ainda na frente do relatório de tropas; por isso 0,2).
+- **medido** (`layers.flag`): `EmpireMessageDialog` 20000, `GameControlButtons` 13000, `SelectionPanel` 5, `TroopReportDialog` 4; o que fica sempre na tela (`MessageListView`, `EmpireSectionList`, botões do mapa e de velocidade, `MainViewHeader`) em 0; botões do Refreshed Galaxy em 0,1; relógio e player de outros mods em 1000. `UserInterfaceController.PopupListLayer` é 30000. Diplomacia e projeto de nave não foram medidos.
 
 ## Outros detalhes
 

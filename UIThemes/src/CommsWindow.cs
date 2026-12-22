@@ -730,10 +730,13 @@ internal static class CommsWindow
     // ---- behind the other windows
 
     /// <summary>
-    /// Measured with layers.flag (2026-12-21): the game's message dialog is at 20000, its menu buttons at the top right
-    /// at 13000, the selection panel at 5; other mods' widgets at 1000. LayerProbe can change it for the session.
+    /// Measured with layers.flag (2026-12-21): the game's message dialog is at 20000, the selection panel at 5, the
+    /// troop report at 4; what is always on screen (message list, map buttons, empire lists) at 0, and the buttons of
+    /// Refreshed Galaxy at 0.1. Between those two groups; the comms button goes just above the window. LayerProbe can
+    /// change it for the session.
     /// </summary>
-    internal static float Layer = 5000f;
+    internal static float Layer = 0.2f;
+    private const float ButtonAbove = 0.1f;
 
     private static void SetLayers()
     {
@@ -741,9 +744,9 @@ internal static class CommsWindow
         {
             hud.Layer = Layer;
         }
-        if (fToggle.GetValue(null) is DWControl toggle && toggle.Layer != Layer + 10f)
+        if (fToggle.GetValue(null) is DWControl toggle && toggle.Layer != Layer + ButtonAbove)
         {
-            toggle.Layer = Layer + 10f;
+            toggle.Layer = Layer + ButtonAbove;
         }
     }
 
