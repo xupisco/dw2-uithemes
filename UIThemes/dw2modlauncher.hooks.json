@@ -190,6 +190,23 @@
         ]
       },
       "reviewed": "2026-12-15"
+    },
+    {
+      "target": "DistantWorlds2.GraphicsNodeList:GetItemAtScreenPoint(System.Int32,System.Int32,System.Int32,System.Int32,DistantWorlds.Types.Location,Stride.Engine.Scene,Stride.Graphics.GraphicsDevice,DistantWorlds.Types.CameraInfo,System.Boolean)",
+      "partner": "Refreshed Galaxy and Overlays",
+      "self": {
+        "hash": "e1b69a0c1f58",
+        "facts": [
+          "postfix | changes-result | prio -1000 | before [] | after [] | (DistantWorlds2.GraphicsNodeList __instance, ref DistantWorlds2.GraphicsNode __result, System.Int32 screenX, System.Int32 screenY, System.Int32 screenWidth, System.Int32 screenHeight, DistantWorlds.Types.CameraInfo camera, System.Boolean allowMinorItems) -> System.Void"
+        ]
+      },
+      "other": {
+        "hash": "301d63b8d29b",
+        "facts": [
+          "postfix | changes-result | prio 400 | before [] | after [] | (DistantWorlds2.GraphicsNodeList __instance, ref DistantWorlds2.GraphicsNode __result, System.Int32 __0, System.Int32 __1, System.Int32 __2, System.Int32 __3, DistantWorlds.Types.CameraInfo __7, System.Boolean __8) -> System.Void"
+        ]
+      },
+      "reviewed": "2026-12-22"
     }
   ]
 }
