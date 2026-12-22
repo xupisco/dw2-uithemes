@@ -33,7 +33,11 @@ namespace DW2UIThemes;
 /// SmallFont / SmallBoldFont, which give the game's font of the chosen size. The game's own fields are never
 /// changed: other threads measure text with them.
 ///
-/// Nothing is patched unless one of the two options is on and DW2R-Comms is loaded. All of Comms is reached by name: if a
+/// The borders (with a theme on): CommsHud draws the window's frame, the line over its tabs and the outline of its
+/// tips in a fixed #46505C (FrameEdge); each read of it goes through FrameColor / TipColor, which give the theme's
+/// border colors, read live, so they follow a theme switch. With the theme Off they give Comms' own back.
+///
+/// Nothing is patched unless one of the two options or a theme is on and DW2R-Comms is loaded. All of Comms is reached by name: if a
 /// version renames something, this logs it once and leaves Comms as it is.
 /// </summary>
 internal static class CommsWindow
@@ -117,7 +121,7 @@ internal static class CommsWindow
     /// <summary>Every frame, from DWGame.Update: patches Comms once it is there, then the mouse.</summary>
     public static void Tick(DWGame game, InputManager input)
     {
-        if ((!Enabled && TextScale == 1f) || failed || comms == null)
+        if ((!Enabled && TextScale == 1f && !Themes.IsActive) || failed || comms == null)
         {
             return;
         }
@@ -199,6 +203,19 @@ internal static class CommsWindow
             catch (Exception e)
             {
                 Log.Warn("Comms window: the text keeps Comms' size: " + e.Message);
+            }
+            // The borders; optional too.
+            try
+            {
+                fFrameEdge = Field(hudType, "FrameEdge");
+                var edges = new HarmonyMethod(typeof(CommsWindow), nameof(EdgeTranspiler));
+                h.Patch(draw, transpiler: edges);
+                h.Patch(Method(hudType, "DrawTip"), transpiler: edges);
+                h.Patch(Method(hudType, "DrawModeSwitch"), transpiler: edges);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("Comms window: the borders keep Comms' color: " + e.Message);
             }
             patched = true;
             ApplyHeight(saved);
@@ -640,12 +657,15 @@ internal static class CommsWindow
             var faint = new Color(110, 122, 136) * frame;
             var lit = Amber * frame;
 
-            // Corner mark.
+            // Corner mark; with a theme, whose borders may not show at all, only under the mouse.
             var c1 = new RectangleF(r.Right - len, r.Top, len, t);
             var c2 = new RectangleF(r.Right - t, r.Top, t, len);
             Color corner = hot == 3 ? lit : faint;
-            DrawingHelper.FillRectangle(sb, in c1, corner);
-            DrawingHelper.FillRectangle(sb, in c2, corner);
+            if (hot == 3 || !Themes.IsActive)
+            {
+                DrawingHelper.FillRectangle(sb, in c1, corner);
+                DrawingHelper.FillRectangle(sb, in c2, corner);
+            }
             if ((hot & 1) != 0)
             {
                 var top = new RectangleF(r.Left, r.Top, r.Width, t);
@@ -726,6 +746,35 @@ internal static class CommsWindow
         }
         return cache.Shown;
     }
+
+    // ---- the borders
+
+    private static FieldInfo fFrameEdge;
+
+    private static IEnumerable<CodeInstruction> EdgeTranspiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
+    {
+        string color = original.Name == "Draw" ? nameof(FrameColor) : nameof(TipColor);
+        int found = 0;
+        foreach (var c in instructions)
+        {
+            yield return c;
+            if (c.LoadsField(fFrameEdge))
+            {
+                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CommsWindow), color));
+                found++;
+            }
+        }
+        if (found == 0)
+        {
+            Log.Warn($"Comms window: {original.Name} no longer draws its border in FrameEdge; it keeps Comms' color.");
+        }
+    }
+
+    /// <summary>The window's frame and the line over its tabs: as the game's panels.</summary>
+    private static Color FrameColor(Color comms) => Themes.IsActive ? ColorHelper.BorderColor : comms;
+
+    /// <summary>The tips: as the game's info box beside a hovered object.</summary>
+    private static Color TipColor(Color comms) => Themes.IsActive ? ColorHelper.HoverInfoBorderColor : comms;
 
     // ---- behind the other windows
 

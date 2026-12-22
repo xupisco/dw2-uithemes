@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using DistantWorlds.Types;
 using DistantWorlds2;
 using HarmonyLib;
+using Stride.Input;
 
 namespace DW2UIThemes;
 
@@ -12,6 +14,9 @@ namespace DW2UIThemes;
 /// (it keeps its own checks) but holds the Zoom it calls, and gives that amount back over the next frames, a share
 /// of what is left each frame, toward the same point. Another notch adds to what is left; one the other way
 /// starts over in that direction.
+///
+/// With Shift held a notch is worth ShiftFactor of them, with the smooth zoom on or off (the game ignores Shift in
+/// the map's wheel, and caps what a notch gives, so the Zoom it calls is what gets multiplied).
 /// </summary>
 internal static class SmoothZoom
 {
@@ -20,6 +25,8 @@ internal static class SmoothZoom
 
     /// <summary>Seconds for about two thirds of a notch: most of it is done in three times this.</summary>
     private const double Tau = 0.07;
+
+    private const float ShiftFactor = 2f;
 
     private static ScaledRenderer renderer;
     private static float pending;
@@ -50,6 +57,9 @@ internal static class SmoothZoom
         return Enabled;
     }
 
+    /// <summary>Drops what is left of a notch.</summary>
+    public static void Stop() => pending = 0f;
+
     private static void WheelPrefix() => inWheel = true;
 
     private static Exception WheelFinalizer(Exception __exception)
@@ -58,10 +68,21 @@ internal static class SmoothZoom
         return __exception;
     }
 
+    private static bool ShiftHeld() => (Galaxy.Game as DWGame)?.Input is { HasKeyboard: true } input
+        && (input.IsKeyDown(Keys.LeftShift) || input.IsKeyDown(Keys.RightShift));
+
     /// <summary>The wheel's Zoom: kept for the frames to come instead of done at once.</summary>
-    private static bool ZoomPrefix(ScaledRenderer __instance, float zoomAmount, double timePassed, float timeInSeconds, int x, int y)
+    private static bool ZoomPrefix(ScaledRenderer __instance, ref float zoomAmount, double timePassed, float timeInSeconds, int x, int y)
     {
-        if (!Enabled || !inWheel || replaying)
+        if (!inWheel || replaying)
+        {
+            return true;
+        }
+        if (ShiftHeld())
+        {
+            zoomAmount *= ShiftFactor;
+        }
+        if (!Enabled)
         {
             return true;
         }

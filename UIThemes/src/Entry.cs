@@ -101,6 +101,7 @@ internal static class Core
         Install("Keep selection on pan", MapPan.Install);
         Install("Smooth wheel zoom", SmoothZoom.Install);
         Install("Unlock view on pan", ViewUnlock.Install);
+        Install("Zoom to Selected goes back", ZoomReturn.Install);
         Install("Text shadow", TextShadow.Install);
         Install("System summary line", CalloutFix.Install);
         Install("Hold hovered system", HoverHold.Install);
@@ -111,6 +112,7 @@ internal static class Core
         Install("Font", FontSwap.Install);
         Install("Movable Comms window", CommsWindow.Install);
         Install("Overlay panel size", OverlayPanelSize.Install);
+        Install("Ship hover area", HoverArea.Install);
 
         Install("Hotkeys", h => h.Patch(
             AccessTools.Method(typeof(DWGame), "Update"),
@@ -127,11 +129,13 @@ internal static class Core
         bool keepSelection = true;
         bool smoothZoom = true;
         bool unlockOnPan = true;
+        bool zoomReturns = false;
         float panelOpacity = 0f;
         bool noFades = false;
         bool commsWindow = false;
         float commsText = 1f;
         float overlayPanels = 0f;
+        float hoverArea = 1f;
         string font = "Game", fontRegular = null, fontBold = null;
         try
         {
@@ -200,10 +204,23 @@ internal static class Core
             {
                 unlockOnPan = false;
             }
+            zoomReturns = root.TryGetProperty("ZoomToSelectedReturns", out var zr)
+                && (zr.ValueKind == JsonValueKind.True || (zr.ValueKind == JsonValueKind.String && bool.TryParse(zr.GetString(), out bool zrb) && zrb));
             noFades = root.TryGetProperty("DisableFades", out var nf)
                 && (nf.ValueKind == JsonValueKind.True || (nf.ValueKind == JsonValueKind.String && bool.TryParse(nf.GetString(), out bool nfb) && nfb));
             commsWindow = root.TryGetProperty("MovableCommsWindow", out var cw)
                 && (cw.ValueKind == JsonValueKind.True || (cw.ValueKind == JsonValueKind.String && bool.TryParse(cw.GetString(), out bool cwb) && cwb));
+            if (root.TryGetProperty("ShipHoverArea", out var sha) && sha.ValueKind == JsonValueKind.String)
+            {
+                if (HoverArea.Parse(sha.GetString()) is float share)
+                {
+                    hoverArea = share;
+                }
+                else
+                {
+                    Log.Warn($"Ship hover area \"{sha.GetString()}\" is not one the mod knows; using the game's.");
+                }
+            }
             if (root.TryGetProperty("CommsTextSize", out var cts) && cts.ValueKind == JsonValueKind.String)
             {
                 if (CommsWindow.ParseTextSize(cts.GetString()) is float scale)
@@ -254,9 +271,13 @@ internal static class Core
         MapPan.Enabled = keepSelection;
         SmoothZoom.Enabled = smoothZoom;
         ViewUnlock.Enabled = unlockOnPan;
+        ZoomReturn.Enabled = zoomReturns;
+        Log.Info($"Zoom to Selected goes back: {(zoomReturns ? "on" : "off")} ({source}).");
         CommsWindow.Enabled = commsWindow;
         CommsWindow.SetTextScale(commsText);
         OverlayPanelSize.Set(overlayPanels);
+        HoverArea.Set(hoverArea);
+        Log.Info($"Ship hover area: {(HoverArea.Value >= 1f ? "the game's" : $"{HoverArea.Value * 100f:0}%")} ({source}).");
         Log.Info($"Overlay panel size: {(OverlayPanelSize.Value <= 0f ? "Refreshed Galaxy and Overlays' own" : $"x{OverlayPanelSize.Value:0.##}")} ({source}).");
         Log.Info($"Window title bar: {WindowTitle.Current}; mute when unfocused: {(mute ? "on" : "off")}; keep selection on pan: {(keepSelection ? "on" : "off")}; smooth wheel zoom: {(smoothZoom ? "on" : "off")}; movable Comms window: {(commsWindow ? "on" : "off")}; Comms text x{commsText:0.##} ({source}).");
     }

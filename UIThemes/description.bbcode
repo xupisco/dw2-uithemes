@@ -29,12 +29,10 @@ Each theme recolors panel backgrounds, window headers, borders, buttons, active 
 
 [h3]Panels, tooltips and fonts[/h3]
 [list]
-[*][b]Panel opacity:[/b] make the panels solid, or anything in between: the ones that fade toward the bottom, hover boxes, the message log and the selected object window stop showing the map through them.
-[*][b]Disable fade animations:[/b] panels, windows and tooltips open and close at once instead of fading.
-[*][b]Font:[/b] the interface text in Barlow, Fira Sans, Lato, Rajdhani or Titillium Web, free fonts shipped with the mod, or any .ttf file you have.
-[*][b]No side gradient on panels:[/b] panel backgrounds are a single flat color, the selected object window included.
-[*][b]Tooltips follow the theme:[/b] text tooltips and the tooltips of the selected object window use the theme's background.
-[*][b]Solid tooltips:[/b] themes can draw tooltips without the panel's transparency, so the text behind them no longer shows through.
+[*][b]Panel opacity:[/b] from the game's look to solid panels that no longer show the map through them.
+[*][b]Disable fade animations[/b] (off by default): panels, windows and tooltips open and close at once.
+[*][b]Font:[/b] the interface text in Barlow, Fira Sans, Lato, Rajdhani or Titillium Web, free fonts shipped with the mod, or any .ttf file you have. Needs a restart; wider fonts can crowd narrow columns.
+[*][b]Flat panels and solid tooltips:[/b] panels lose their side gradient, and tooltips use the theme's background.
 [/list]
 
 [h3]Switch themes in game[/h3]
@@ -42,27 +40,32 @@ Each theme recolors panel backgrounds, window headers, borders, buttons, active 
 [*][b]Ctrl+Alt+Plus[/b]: next theme (Off included). The theme name shows on screen.
 [*][b]Ctrl+Alt+Minus[/b]: previous theme.
 [*][b]Ctrl+Alt+0[/b]: shows the current theme.
+[*][b]Ctrl+Alt+H[/b]: hides or shows the shadow under the interface text.
 [/list]
 Buttons, tabs and list selections already on screen switch along with the theme. A theme switched this way lasts for the session; the theme in the launcher settings is the one used when the game starts.
 
 [h3]Window extras[/h3]
 [list]
-[*][b]The UI follows the window:[/b] resize the game window or move it to another monitor, and the panels are laid out again for the new size.
-[*][b]Title bar:[/b] in windowed mode, a dark title bar or one in the theme's colors, instead of the white one (theme colors need Windows 11).
-[*][b]Mute when unfocused[/b] (off by default): the game goes quiet while you are in another window and comes back when you return. [b]Ctrl+Alt+S[/b] turns it on or off in game.
-[*][b]Refreshed Comms[/b] (off by default): move the chat window by its button, resize it by its top or right edge, right click the button to put it back; it stays behind other windows. Text size option too.
-[*][b]Refreshed Galaxy and Overlays[/b] (off by default): choose the size of its system badges and hover panels, apart from its symbols and the game's interface size.
+[*][b]The UI follows the window:[/b] resize the game window or move it to another monitor, and the panels are laid out again.
+[*][b]Title bar:[/b] in windowed mode, dark or in the theme's colors (these need Windows 11).
+[*][b]Mute when unfocused[/b] (off by default): the game goes quiet while you are in another window. [b]Ctrl+Alt+S[/b] toggles it.
 [/list]
 
 [h3]Map and selection[/h3]
 [list]
-[*][b]Pan without losing the selection:[/b] dragging the map with the left button keeps what you had selected. A click on empty space still clears it, and Shift or Ctrl clicks work as before.
-[*][b]Smooth wheel zoom,[/b] like Page Up and Page Down. [b]Ctrl+Alt+W[/b] toggles it.
+[*][b]Pan without losing the selection:[/b] dragging the map with the left button keeps what you had selected. A click on empty space still clears it.
 [*][b]Panning unlocks a locked view:[/b] a left drag or the move-view keys free the camera.
-[*][b]Ctrl+Alt+H[/b] hides or shows the shadow under the interface text.
-[*][b]Mouse buttons 4 and 5:[/b] back and forward through the selected object window's history, like its arrows.
-[*][b]Star system panels stay put[/b] while the mouse is inside a hovered system's open panel.
-[*][b]System summary:[/b] in the galaxy view, the line from the summary at the bottom to the map points at the object, and the icons that open above a group stay inside the panel.
+[*][b]Smooth wheel zoom,[/b] like Page Up and Page Down. [b]Ctrl+Alt+W[/b] toggles it. Hold [b]Shift[/b] to zoom twice as fast.
+[*][b]Zoom to Selected goes back[/b] (off by default): press its key again to return the camera to where it was.
+[*][b]Ship hover area[/b] (off by default): only the middle of a ship or base answers to the mouse, not the empty space around it.
+[*][b]Mouse buttons 4 and 5:[/b] back and forward through the selected object window's history.
+[*][b]Star system panels stay put[/b] while the mouse is inside them.
+[/list]
+
+[h3]With other mods[/h3]
+[list]
+[*][b]Refreshed Comms:[/b] its borders follow the theme. Off by default: move and resize the chat window, and choose its text size. Drag its button to move it, drag the top or right edge to resize it, right click the button to put it back.
+[*][b]Refreshed Galaxy and Overlays[/b] (off by default): choose the size of its system badges and hover panels.
 [/list]
 
 [h3]Make your own theme[/h3]
@@ -74,18 +77,6 @@ Themes are plain JSON files. The easiest way is the theme editor, [url=https://x
 [*]In game, press Ctrl+Alt+Plus until your theme shows up. To start with it, pick [i]Custom[/i] as the UI theme in the launcher and type its name in [i]Custom theme[/i].
 [/olist]
 Colors are [i]#RRGGBB[/i], or [i]#RRGGBBAA[/i] with transparency. One [i]Borders[/i] color sets every border and divider at once; the editor marks the rows that follow it as "auto". The folder is read again on every switch, so you can edit a theme with the game open. A theme of yours with the name of an included one replaces it.
-
-[h2]Settings[/h2]
-On the mod's settings page in the DW2 Mod Launcher:
-[list]
-[*][b]UI theme[/b] (Basalt by default): Off, Amethyst, Basalt, Graphite, Obsidian or Synthwave.
-[*][b]Panel opacity[/b] (0 by default): from 0, the game's look, to 1, solid panels.
-[*][b]Disable fade animations[/b] (off by default).
-[*][b]Font[/b] (Game by default): Barlow, Fira Sans, Lato, Rajdhani, Titillium Web, or Custom file with a .ttf of yours. Needs a restart; wider fonts can crowd narrow columns.
-[*][b]Title bar[/b] (Theme by default): Off, Dark or Theme.
-[*][b]Mute when unfocused[/b] and [b]Movable Comms window[/b] (off by default), [b]Comms text size[/b] (Game by default), [b]Overlay panel size[/b] (0 by default: the mod's own size).
-[*][b]Keep selection when panning[/b], [b]Smooth wheel zoom[/b] and [b]Unlock view on pan[/b] (on by default).
-[/list]
 
 [h2]Good to know[/h2]
 [list]

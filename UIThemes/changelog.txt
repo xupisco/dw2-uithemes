@@ -1,10 +1,20 @@
 UI Themes - changelog
 
-Unreleased
+0.13.0 (2026-12-22)
 - Overlay panel size (new setting, for Refreshed Galaxy and Overlays): a
   fixed size for its system badges and hover panels, whatever the game's
   User interface size. At 0 (default) it keeps its own size; 1.25 is its
   Normal size before version 1.0.26, which made them smaller at 1080p.
+- Ship hover area (new setting): only the middle 75%, 50% or 35% of the box
+  around a ship or base answers to the mouse, for its tooltip and for
+  clicks, so the empty space around it no longer does. Small and distant
+  ships keep a minimum size. Game (default): as it was.
+- Zoom to Selected goes back (new setting, off by default): pressing the
+  game's Zoom to Selected key again takes the camera back to where it was,
+  also after adjusting the zoom, or with nothing selected.
+- Shift with the mouse wheel zooms the map twice as fast.
+- Refreshed Comms: the borders of its chat window and tips follow the
+  theme. With the theme Off they stay as Comms draws them.
 
 0.12.0 (2026-12-21)
 - Comms text size (new setting, for Refreshed Comms): the text of its chat
