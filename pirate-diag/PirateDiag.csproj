@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Diagnostic only, never shipped: logs who creates pirate factions, again and again, in a running game. Started like
+       mount-diag: injected first, then it starts the launcher loader named in chain.txt. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>PirateDiag</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GameDir Condition="'$(GameDir)' == ''">D:\games\steam\steamapps\common\Distant Worlds 2</GameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+    <Reference Include="DistantWorlds.Types" HintPath="$(GameDir)\DistantWorlds.Types.dll" Private="false" />
+    <Reference Include="DistantWorlds2" HintPath="$(GameDir)\DistantWorlds2.dll" Private="false" />
+    <Reference Include="Stride.Core.Mathematics" HintPath="$(GameDir)\Stride.Core.Mathematics.dll" Private="false" />
+    <Reference Include="Stride.Engine" HintPath="$(GameDir)\Stride.Engine.dll" Private="false" />
+    <Reference Include="Stride.Games" HintPath="$(GameDir)\Stride.Games.dll" Private="false" />
+    <Reference Include="Stride.Core" HintPath="$(GameDir)\Stride.Core.dll" Private="false" />
+    <Reference Include="Stride.Core.IO" HintPath="$(GameDir)\Stride.Core.IO.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
