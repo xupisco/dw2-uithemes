@@ -192,9 +192,10 @@ Atualizado em 2026-11-25.
 - [x] `description.bbcode` encurtada de 8348 para 6804 caracteres (limite da Workshop: 8000): sem a seção Settings, que repetia as opções.
 - [x] Install (DLL 0.13.0.0), push, jogada uma vez e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.6.0. `mod.json` e `dw2modlauncher.json` instalados iguais aos do repositório; no `hooks.json` entrou a claim com o Refreshed Galaxy and Overlays 1.0.28 em `GetItemAtScreenPoint` (o nosso roda depois e segue as regras dele de destroços), trazida de volta.
 
-### 0.14.0 (2026-12-22)
+### 0.14.0 (publicada, 2026-12-22)
 
 - [x] Zoom to Selected goes back, regras novas (2026-12-22, pedido do Leandro): ir de um objeto a outro guarda o primeiro, e a volta segue a nave que andou; mesmo objeto fora da tela leva a ele de novo sem trocar a vista guardada; as vistas formam uma pilha, um passo por apertada. Sequências testadas na DLL do jogo; falta conferir no jogo.
+- [x] Install (DLL 0.14.0.0), push, jogada uma vez e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.7.0 e a Cinematic Cam 0.1.0. Manifestos instalados iguais aos do repositório.
 
 ### 0.12.0 (2026-12-21)
 
