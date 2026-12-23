@@ -25,6 +25,12 @@ namespace DW2UIThemes;
 /// drag); dragging the window's top or right edge, or the top right corner, resizes it; a right click on the button
 /// puts it back. Once moved or resized, an open list only hides the window if they overlap.
 ///
+/// With Comms' position set to Right (0.6.3) it measures RightAnchor instead: the game's button rows at the lower
+/// right, the comms button above their right end and the window growing left and up from it. Every frame ShareColumn
+/// then sizes the window to leave room for the game's message banners above it, and caps those at the window's top.
+/// So there the right edge is what the offset moves, the left edge is the grip, the place is saved apart, and
+/// ShareColumn only runs while the window is in the banners' column at its own height (SharePrefix).
+///
 /// The window and its button go behind the game's other windows too: Comms puts them at layers 28990 and 29000, over
 /// nearly everything (a dialog opened on top showed the chat through it, 2026-12-21).
 ///
@@ -74,6 +80,8 @@ internal static class CommsWindow
 
     // Comms members, by name.
     private static Type panelType, hudType;
+    private static FieldInfo fOnRight, fWidth, fMaxBottom, fScale; // position Right, Comms 0.6.3 and later
+    private static MethodInfo mMeasure, mListOpen;
     private static FieldInfo fHeight, fMaxShare, fBuiltAnchor, fOpen, fToggle, fHud, fK, fGap, fLayout, fFrame;
     private static MethodInfo mPlace;
     private static float defaultHeight = 300f, defaultMaxShare = 0.5f;
@@ -87,11 +95,30 @@ internal static class CommsWindow
         public float Height { get; set; }
     }
 
-    private static State saved = new();
+    // One place for each of Comms' positions: an offset from one means nothing from the other.
+    private static State savedLeft = new(), savedRight = new();
+    private static State saved
+    {
+        get => OnRight ? savedRight : savedLeft;
+        set
+        {
+            if (OnRight)
+            {
+                savedRight = value;
+            }
+            else
+            {
+                savedLeft = value;
+            }
+        }
+    }
+
+    private static bool OnRight => fOnRight != null && (bool)fOnRight.GetValue(null);
     private static bool Customized => saved.X != 0f || saved.Y != 0f || saved.Width > 0f || saved.Height > 0f;
 
     // Last anchor as Comms measured it, and as we gave it back.
     private static RectangleF original, given;
+    private static float givenWidth; // the window's, which at the right is not the anchor's
 
     // Dragging.
     private enum Drag { None, Pending, Move, Resize }
@@ -99,11 +126,12 @@ internal static class CommsWindow
     private static Vector2 downAt;
     private static State atDown;
     private static bool openAtDown;
-    private static int resizeEdges; // 1 top, 2 right
+    private static int resizeEdges; // 1 top, 2 the side away from the button
     private static int restoreFrames;
     private static State live;
 
-    private static string StatePath => Path.Combine(Core.OutDir, "comms-window.json");
+    private static string LeftPath => Path.Combine(Core.OutDir, "comms-window.json");
+    private static string RightPath => Path.Combine(Core.OutDir, "comms-window-right.json");
 
     public static void Install(Harmony h)
     {
@@ -182,6 +210,21 @@ internal static class CommsWindow
             h.Patch(down, prefix: new HarmonyMethod(typeof(CommsWindow), nameof(HudDownPrefix)));
             h.Patch(up, prefix: new HarmonyMethod(typeof(CommsWindow), nameof(HudUpPrefix)));
             h.Patch(draw, postfix: new HarmonyMethod(typeof(CommsWindow), nameof(HudDrawPostfix)));
+            // Comms' position Right; not there before 0.6.3.
+            var onRight = AccessTools.Field(panelType, "OnRight");
+            if (onRight != null)
+            {
+                fWidth = Field(panelType, "Width");
+                var column = comms.GetTypes().First(t => t.Name == "MessageColumn");
+                fMaxBottom = Field(column, "MaxBottom");
+                fScale = Field(column, "Scale");
+                mMeasure = Method(column, "Measure");
+                mListOpen = listOpen;
+                h.Patch(Method(panelType, "RightAnchor"), postfix: new HarmonyMethod(typeof(CommsWindow), nameof(RightAnchorPostfix)));
+                h.Patch(Method(panelType, "ShareColumn"), prefix: new HarmonyMethod(typeof(CommsWindow), nameof(SharePrefix)));
+                h.Patch(Method(panelType, "Tick"), postfix: new HarmonyMethod(typeof(CommsWindow), nameof(PanelTickPostfix)));
+                fOnRight = onRight;
+            }
             // The row's hover tip; optional, Comms keeps its own placement if this one fails.
             try
             {
@@ -219,7 +262,7 @@ internal static class CommsWindow
             }
             patched = true;
             ApplyHeight(saved);
-            Log.Info($"Comms window: Refreshed Comms {comms.GetName().Version} patched; saved X {saved.X:0} Y {saved.Y:0} W {saved.Width:0} H {saved.Height:0}.");
+            Log.Info($"Comms window: Refreshed Comms {comms.GetName().Version} patched, position {(OnRight ? "Right" : "Left")}; saved X {saved.X:0} Y {saved.Y:0} W {saved.Width:0} H {saved.Height:0}.");
         }
         catch (Exception e)
         {
@@ -257,10 +300,149 @@ internal static class CommsWindow
         float top = Math.Clamp(__result.Top + s.Y, button + MinHeight * k, screen.Y + button - 36f * k);
         __result = new RectangleF(left, top, width, __result.Height);
         given = __result;
+        givenWidth = width;
         // Only a new UI scale (the game's buttons another size) is left to Comms' own rebuild, which measures it.
         if (!ScaleChanged())
         {
             LivePlace(__result, s, k);
+        }
+    }
+
+    private static void RightAnchorPostfix(DWGame g, ref RectangleF __result)
+    {
+        original = given = __result;
+        if (!Enabled)
+        {
+            return;
+        }
+        var s = Current;
+        Vector2 screen = Screen(g);
+        float k = (float)fK.GetValue(null);
+        float button = 36f * k + (float)fGap.GetValue(null);
+        float width = s.Width > 0f ? Math.Max(s.Width, MinWidth * k)
+            : Math.Min((float)Math.Round((float)fWidth.GetValue(null) * k), __result.Right - 20f);
+        width = Math.Min(width, screen.X);
+        float right = Math.Clamp(__result.Right + s.X, width, Math.Max(width, screen.X));
+        float top = Math.Clamp(__result.Top + s.Y, button + MinHeight * k, screen.Y + button - 36f * k);
+        __result = new RectangleF(right - __result.Width, top, __result.Width, __result.Height);
+        given = __result;
+        givenWidth = width;
+        if (!ScaleChanged())
+        {
+            LivePlaceRight(right, width, s, k);
+        }
+    }
+
+    /// <summary>LivePlace for the position Right, as Build places it there.</summary>
+    private static void LivePlaceRight(float right, float width, State s, float k)
+    {
+        try
+        {
+            var hud = fHud.GetValue(null);
+            if (hud == null || fToggle.GetValue(null) is not DWControl toggle)
+            {
+                return;
+            }
+            float gap = (float)fGap.GetValue(null);
+            float bw = toggle.Size.X, bh = toggle.Size.Y;
+            var pos = new Vector2(right - bw, given.Top - gap - bh);
+            float bottom = pos.Y + bh;
+            var now = (RectangleF)fLayout.GetValue(hud);
+            float h;
+            if (s.Height > 0f)
+            {
+                h = Math.Min((float)Math.Round(Math.Max(s.Height, MinHeight * k)), (float)Math.Round(bottom));
+            }
+            else if (InColumn(right - width, right, bottom, k))
+            {
+                h = now.Height; // Comms' ShareColumn sets it
+            }
+            else
+            {
+                h = Math.Min((float)Math.Round(defaultHeight * k), (float)Math.Round(bottom * defaultMaxShare));
+            }
+            var rect = new RectangleF(right - width, bottom - h, width, h);
+            if (rect != now)
+            {
+                mPlace.Invoke(hud, new object[] { rect, new RectangleF(rect.Left, pos.Y, pos.X - gap - rect.Left, bh), k });
+            }
+            if (toggle.Position != pos)
+            {
+                toggle.SetSizeAndPosition(toggle.Size, pos);
+            }
+            fBuiltAnchor.SetValue(null, given);
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Comms window: live placement: " + e.Message);
+        }
+    }
+
+    /// <summary>Whether a window there is under the game's message banners, with room for both.</summary>
+    private static bool InColumn(float left, float right, float bottom, float k)
+    {
+        var list = UserInterfaceController.FindControlByName("MessageListView");
+        if (list == null)
+        {
+            return true; // as Comms, which always takes it for granted
+        }
+        return left < list.Position.X + list.Size.X && right > list.Position.X
+            && bottom - list.Position.Y > (MinHeight + BannerRow) * k;
+    }
+
+    private const float BannerRow = 62f; // a message banner at UI scale 1, as Comms counts it
+
+    /// <summary>
+    /// Comms' ShareColumn, only while its own height holds and the window is in the banners' column. Otherwise the
+    /// window keeps the player's size, and the banners stop above it only if it is under them.
+    /// </summary>
+    private static bool SharePrefix()
+    {
+        if (!Enabled || (live == null && !Customized))
+        {
+            return true;
+        }
+        try
+        {
+            float k = (float)fK.GetValue(null);
+            var button = (DWControl)fToggle.GetValue(null);
+            var window = (RectangleF)fLayout.GetValue(fHud.GetValue(null));
+            bool inColumn = InColumn(window.Left, window.Right, window.Bottom, k);
+            if (Current.Height <= 0f && inColumn)
+            {
+                return true;
+            }
+            bool open = (bool)fOpen.GetValue(null);
+            float top = open ? window.Top : button.Position.Y;
+            var list = UserInterfaceController.FindControlByName("MessageListView");
+            bool under = open ? inColumn : InColumn(button.Position.X, button.Position.X + button.Size.X, window.Bottom, k);
+            under = under && list != null && top - list.Position.Y >= BannerRow * k;
+            fMaxBottom.SetValue(null, under ? top - (float)fGap.GetValue(null) : float.MaxValue);
+            fScale.SetValue(null, k);
+            mMeasure.Invoke(null, null);
+            return false;
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Comms window: message column: " + e.Message);
+            return true;
+        }
+    }
+
+    /// <summary>At the right Comms never hides for the lists of the empire menu; moved over one, it does here too.</summary>
+    private static void PanelTickPostfix()
+    {
+        if (!Enabled || !OnRight || !Customized || fToggle.GetValue(null) is not DWControl { Visible: true } toggle)
+        {
+            return;
+        }
+        if ((bool)mListOpen.Invoke(null, null)) // with ListOpenPostfix: open, and under the window
+        {
+            toggle.Visible = false;
+            if (fHud.GetValue(null) is DWControl hud)
+            {
+                hud.Visible = false;
+            }
         }
     }
 
@@ -423,7 +605,9 @@ internal static class CommsWindow
             live = new State { X = atDown.X, Y = atDown.Y, Width = atDown.Width, Height = atDown.Height };
             if ((resizeEdges & 2) != 0)
             {
-                live.Width = Math.Max(MinWidth * k, startRect.Width + d.X);
+                live.Width = OnRight
+                    ? Math.Clamp(startRect.Width - d.X, MinWidth * k, Math.Max(MinWidth * k, startRect.Right))
+                    : Math.Max(MinWidth * k, startRect.Width + d.X);
             }
             if ((resizeEdges & 1) != 0)
             {
@@ -467,7 +651,7 @@ internal static class CommsWindow
             s.Y = given.Top - original.Top;
             if (s.Width > 0f)
             {
-                s.Width = given.Width;
+                s.Width = givenWidth;
             }
         }
         saved = s;
@@ -476,7 +660,7 @@ internal static class CommsWindow
         Save();
     }
 
-    /// <summary>A press on the window's top or right edge starts a resize instead of reaching Comms.</summary>
+    /// <summary>A press on the window's top or side edge starts a resize instead of reaching Comms.</summary>
     private static bool HudDownPrefix(object __instance, Point clickPoint, bool isLeftClick, ref bool __result)
     {
         if (!Enabled || !isLeftClick || drag != Drag.None)
@@ -539,12 +723,13 @@ internal static class CommsWindow
         {
             edges |= 1;
         }
-        if (p.X >= r.Right - e)
+        float side = OnRight ? p.X - r.Left : r.Right - p.X;
+        if (side <= e)
         {
             edges |= 2;
         }
         // The corner a little bigger, so it is easy to catch.
-        if (p.Y <= r.Top + e * 2.5f && p.X >= r.Right - e * 2.5f)
+        if (p.Y <= r.Top + e * 2.5f && side <= e * 2.5f)
         {
             edges = 3;
         }
@@ -557,8 +742,8 @@ internal static class CommsWindow
     private static FieldInfo fHudK;
 
     /// <summary>
-    /// CommsHud.DrawTip draws a row's ship tip (name, shields, armor, hull) at x = layout.Right + S(10), off screen
-    /// when the window sits at the right edge. Its width is a local computed just before (Math.Max(S(300), ...),
+    /// CommsHud.DrawTip draws a row's ship tip (name, shields, armor, hull) at x = layout.Right + S(10), or to the left
+    /// of the window with its position set to Right (0.6.3): off screen when the window was moved to the other edge. Its width is a local computed just before (Math.Max(S(300), ...),
     /// stored right before the "Average of its ships" string). Before the x is stored, it goes through TipLeft with
     /// that width. If the code doesn't match, nothing changes.
     /// </summary>
@@ -592,7 +777,7 @@ internal static class CommsWindow
         }
         code.InsertRange(store, new[]
         {
-            width,
+            width.MoveLabelsFrom(code[store]), // Comms 0.6.3 picks a side, and one of its ways jumps to the store
             new CodeInstruction(OpCodes.Ldarg_0),
             new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CommsWindow), nameof(TipLeft))),
         });
@@ -611,7 +796,7 @@ internal static class CommsWindow
         return new CodeInstruction(op == OpCodes.Stloc_S ? OpCodes.Ldloc_S : OpCodes.Ldloc, st.operand);
     }
 
-    /// <summary>The tip's x: to the right of the window as Comms puts it, or to its left if it would leave the screen.</summary>
+    /// <summary>The tip's x: to the right of the window as Comms puts it, or on its other side if it would leave the screen.</summary>
     private static float TipLeft(float x, float width, object hud)
     {
         try
@@ -621,19 +806,23 @@ internal static class CommsWindow
                 return x;
             }
             float screen = Screen(Galaxy.Game as DWGame).X;
-            if (x + width <= screen)
-            {
-                return x;
-            }
             var r = (RectangleF)fLayout.GetValue(hud);
-            float gap = 10f * (float)fHudK.GetValue(hud);
-            float left = r.Left - gap - width;
-            return left >= 0f ? left : Math.Max(0f, screen - width);
+            return TipSide(x, width, r.Left, r.Right, 10f * (float)fHudK.GetValue(hud), screen);
         }
         catch
         {
             return x;
         }
+    }
+
+    internal static float TipSide(float x, float width, float left, float right, float gap, float screen)
+    {
+        if (x >= 0f && x + width <= screen)
+        {
+            return x;
+        }
+        float other = x < left ? right + gap : left - gap - width;
+        return other >= 0f && other + width <= screen ? other : Math.Clamp(x, 0f, Math.Max(0f, screen - width));
     }
 
     private static void HudDrawPostfix(object __instance, SpriteBatch sb, Point mouse)
@@ -658,8 +847,9 @@ internal static class CommsWindow
             var lit = Amber * frame;
 
             // Corner mark; with a theme, whose borders may not show at all, only under the mouse.
-            var c1 = new RectangleF(r.Right - len, r.Top, len, t);
-            var c2 = new RectangleF(r.Right - t, r.Top, t, len);
+            bool left = OnRight;
+            var c1 = new RectangleF(left ? r.Left : r.Right - len, r.Top, len, t);
+            var c2 = new RectangleF(left ? r.Left : r.Right - t, r.Top, t, len);
             Color corner = hot == 3 ? lit : faint;
             if (hot == 3 || !Themes.IsActive)
             {
@@ -673,8 +863,8 @@ internal static class CommsWindow
             }
             if ((hot & 2) != 0)
             {
-                var right = new RectangleF(r.Right - t, r.Top, t, r.Height);
-                DrawingHelper.FillRectangle(sb, in right, lit);
+                var side = new RectangleF(left ? r.Left : r.Right - t, r.Top, t, r.Height);
+                DrawingHelper.FillRectangle(sb, in side, lit);
             }
         }
         catch
@@ -836,25 +1026,31 @@ internal static class CommsWindow
 
     private static void Load()
     {
+        savedLeft = Read(LeftPath);
+        savedRight = Read(RightPath);
+    }
+
+    private static State Read(string path)
+    {
         try
         {
-            if (File.Exists(StatePath))
+            if (File.Exists(path))
             {
-                saved = JsonSerializer.Deserialize<State>(File.ReadAllText(StatePath)) ?? new State();
+                return JsonSerializer.Deserialize<State>(File.ReadAllText(path)) ?? new State();
             }
         }
         catch (Exception e)
         {
             Log.Warn("Comms window: saved place could not be read: " + e.Message);
-            saved = new State();
         }
+        return new State();
     }
 
     private static void Save()
     {
         try
         {
-            File.WriteAllText(StatePath, JsonSerializer.Serialize(saved));
+            File.WriteAllText(OnRight ? RightPath : LeftPath, JsonSerializer.Serialize(saved));
         }
         catch (Exception e)
         {

@@ -346,3 +346,7 @@ Medindo prints do Basalt 0.8.2, várias cores saíam mais escuras que as do tema
 - **Ler a câmera:** `GetViewData` (cena, posição, direção, ponto da galáxia no centro). A posição é relativa à origem da cena, que muda; guardar o ponto da galáxia, a altura (`ViewPosition.Y x CoordinateDivisor`) e a direção.
 - **Pôr a câmera:** `SetZoomView(x, y, câmera, cena, altura)` acerta a origem da cena e mantém a direção da câmera passada. **testado** na DLL: volta ao ponto exato em Location, System e Galaxy. As teclas de nível (Home, End, Insert, Delete por padrão) usam a mesma. Depois, o jogo zera `TargetViewPosition` e liga `AllowScreenPanningZooming`.
 - **Roda:** `ScaledRenderer.DoScrollWheel` não olha o Shift; limita o giro a ±240 e multiplica por `ZoomSpeed x 1,5`.
+
+## Crash na troca de cena (2026-12-21 e 22)
+
+- `IndexOutOfRangeException` em `RenderDataHolder.SwapRemoveItem`, vindo de `ScaledRenderer.SetScene` ao esvaziar a cena antiga: um objeto 3D com o índice inválido na lista de desenho do motor. `SetScene` tenta duas vezes e grava um relatório por tentativa; não fecha o processo. O motor do jogo já tem remendos para listas fora de sincronia no mesmo método (`RootRenderFeature.RemoveRenderObject` engole `ArgumentOutOfRangeException`). Visto em 21/12 20:27 e 22/12 19:33, nunca antes nos 1.569 relatórios guardados. Quem deixa o índice inválido: **não confirmado**. O de 21/12 é anterior ao `ZoomReturn`.

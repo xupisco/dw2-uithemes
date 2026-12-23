@@ -13,10 +13,14 @@ namespace DW2UIThemes;
 /// method bodies, 2026-12-22.
 ///
 /// What a press does (Decide): with nothing selected, back, if there is a view kept. With the object of the last
-/// zoom still selected and the camera still near, back. Near is by height only: less than half of the way back up,
-/// in proportion, and never less than NearFactor times the height the zoom left it at, so adjusting the zoom or
-/// panning after arriving does not count, nor does a ship that flew away. Near but with another object selected, the
-/// game zooms to that one and the first view is still the one kept. Otherwise the view is kept and the game zooms.
+/// zoom still selected, back; if it flew off the screen, to it again, and the kept view stays. With another object,
+/// the view is kept and the game zooms, so the next press returns to the first one. The views kept that way form a
+/// chain down to the wide one (View.Before), and going back takes one step of it.
+/// All that while the camera is near. Near is by height only: less than half of the way up to the wide view, in
+/// proportion, and never less than NearFactor times the height the zoom left it at, so adjusting the zoom does not
+/// count. Farther than that the player chose a new wide view, and the chain starts over from it.
+///
+/// A view kept around an object follows it (View.Anchor): a ship that moved meanwhile is where the camera returns.
 /// </summary>
 internal static class ZoomReturn
 {
@@ -25,7 +29,7 @@ internal static class ZoomReturn
 
     internal const float NearFactor = 4f;
 
-    internal enum Act { Zoom, KeepAndZoom, Back }
+    internal enum Act { Zoom, KeepAndZoom, StepAndZoom, Back }
 
     private sealed class View
     {
@@ -36,6 +40,11 @@ internal static class ZoomReturn
         public float Height;
         public Vector3 Forward, Up;
         public StellarObject Locked;
+        public WeakReference<StellarObject> Anchor; // the object the view was on, X and Y from it, and Arrived for it
+        public int FromAnchorX, FromAnchorY;
+        public float Arrived;
+        public View Before;
+        public float WideHeight => Before?.WideHeight ?? Height;
     }
 
     private static readonly AccessTools.FieldRef<ScaledRenderer, SceneViewMode> ModeRef =
@@ -68,16 +77,31 @@ internal static class ZoomReturn
             if (kept != null && (!kept.Galaxy.TryGetTarget(out var g) || !ReferenceEquals(g, galaxy)))
             {
                 kept = null; // another game was loaded
+                target = null;
             }
             var item = DWRendererBase.SelectionPanel?.ItemAsStellarObject;
-            bool same = item != null && target != null && target.TryGetTarget(out var t) && ReferenceEquals(t, item);
-            switch (Decide(kept?.Height, arrived, HeightOf(r), item != null, same))
+            StellarObject last = null;
+            target?.TryGetTarget(out last);
+            bool lastOnScreen = last != null && OnScreen(r, last);
+            switch (Decide(kept?.WideHeight, arrived, HeightOf(r), item != null, last != null && ReferenceEquals(last, item), lastOnScreen))
             {
                 case Act.Back:
                     Back(r, item);
                     return false;
                 case Act.KeepAndZoom:
                     kept = Read(r, galaxy);
+                    break;
+                case Act.StepAndZoom:
+                    var step = Read(r, galaxy);
+                    step.Before = kept;
+                    if (lastOnScreen)
+                    {
+                        step.Anchor = target;
+                        step.FromAnchorX = step.X - last.GalaxyX;
+                        step.FromAnchorY = step.Y - last.GalaxyY;
+                        step.Arrived = arrived;
+                    }
+                    kept = step;
                     break;
             }
             if (item != null)
@@ -114,9 +138,9 @@ internal static class ZoomReturn
         }
     }
 
-    internal static Act Decide(float? keptHeight, float arrived, float now, bool selected, bool sameTarget)
+    internal static Act Decide(float? wideHeight, float arrived, float now, bool selected, bool sameTarget, bool onScreen)
     {
-        if (keptHeight is not float from)
+        if (wideHeight is not float wide)
         {
             return selected ? Act.KeepAndZoom : Act.Zoom;
         }
@@ -124,8 +148,25 @@ internal static class ZoomReturn
         {
             return Act.Back;
         }
-        bool near = now <= Math.Max((float)Math.Sqrt((double)from * arrived), arrived * NearFactor);
-        return !near ? Act.KeepAndZoom : sameTarget ? Act.Back : Act.Zoom;
+        if (now > Math.Max((float)Math.Sqrt((double)wide * arrived), arrived * NearFactor))
+        {
+            return Act.KeepAndZoom;
+        }
+        return !sameTarget ? Act.StepAndZoom : onScreen ? Act.Back : Act.Zoom;
+    }
+
+    /// <summary>Whether the object's place in the galaxy, on its plane, is inside the picture.</summary>
+    internal static bool OnScreen(ScaledRenderer r, StellarObject item)
+    {
+        var nodes = r.CurrentGraphicsNodes;
+        var camera = r.CurrentCamera;
+        // The scenes' axes run against the galaxy's (DetermineViewGalaxyCoordinates).
+        var place = new Vector3((nodes.OriginX - item.GalaxyX) / nodes.CoordinateDivisor, 0f,
+            (nodes.OriginZ - item.GalaxyY) / nodes.CoordinateDivisor);
+        // From the camera, and only turned: the view matrix may or may not carry the camera's place.
+        var seen = Vector3.TransformNormal(place - camera.ViewPosition, camera.View);
+        float depth = -seen.Z;
+        return depth > 0f && Math.Abs(seen.X * camera.Projection.M11) <= depth && Math.Abs(seen.Y * camera.Projection.M22) <= depth;
     }
 
     /// <summary>The camera's height over the galaxy's plane, in the same unit in every scene.</summary>
@@ -144,7 +185,14 @@ internal static class ZoomReturn
     private static void Back(ScaledRenderer r, StellarObject selected)
     {
         var v = kept;
-        kept = null;
+        kept = v.Before;
+        target = v.Anchor;
+        arrived = v.Arrived;
+        if (v.Anchor != null && v.Anchor.TryGetTarget(out var anchor) && !anchor.IsDestroyed)
+        {
+            v.X = anchor.GalaxyX + v.FromAnchorX;
+            v.Y = anchor.GalaxyY + v.FromAnchorY;
+        }
         SmoothZoom.Stop();
         // The lock only holds on the selected object.
         r.SetLockViewOnSelected(v.Locked != null && ReferenceEquals(v.Locked, selected) ? v.Locked : null);

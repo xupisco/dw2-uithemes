@@ -1,5 +1,15 @@
 UI Themes - changelog
 
+0.14.0 (2026-12-22)
+- Zoom to Selected goes back: from one object to another, the key now
+  returns to the first one, following it if it moved, and one more step
+  back from there. If the ship you zoomed to left the screen, the key goes
+  to it again and still remembers where you came from.
+- Movable Comms window, with Refreshed Comms 0.6.3 and later:
+  - It works with the new Comms position Right too, where the window's left
+    edge resizes it. Each position keeps its own place and size.
+  - The tip of a row opens inside the screen again.
+
 0.13.0 (2026-12-22)
 - Overlay panel size (new setting, for Refreshed Galaxy and Overlays): a
   fixed size for its system badges and hover panels, whatever the game's

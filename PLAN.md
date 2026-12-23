@@ -172,6 +172,14 @@ Atualizado em 2026-11-25.
 ### 0.11.0 (2026-12-21)
 
 - [x] Janela do Refreshed Comms móvel e redimensionável (`CommsWindow.cs`, opção `MovableCommsWindow`, desligada por padrão): arrastar o botão move, borda de cima ou da direita redimensiona, clique direito devolve; só some atrás de uma lista do menu do império quando sobrepõe; a dica da nave abre para a esquerda quando sairia da tela; sem o Comms nada é patchado. Pedido ao autor do Comms na issue salemonz/DW2-Refreshed#2. Descrição encurtada para caber (7.942 caracteres).
+- [x] Dica da linha do Comms fora da tela com o Comms 0.6.3+ (corrigido, confirmado no jogo em 2026-12-22): `DrawTip` passou a
+  escolher o lado (`CommsPanel.OnRight ? esquerda : direita`), e um dos caminhos da escolha pulava direto para o `stloc`, por
+  fora do `TipLeft`, embora o log dissesse que o ajuste entrou. O rótulo do `stloc` agora vai para o começo do ajuste, e
+  `TipSide` troca de lado nos dois sentidos.
+- [x] Janela móvel com a posição "Direita" do Comms (0.6.3+; confirmado no jogo em 2026-12-22): lá ele usa `RightAnchor`, com a
+  janela crescendo para a esquerda, e `ShareColumn` recalcula a altura a cada quadro para deixar lugar aos avisos. Alça na
+  borda esquerda, lugar salvo à parte (`comms-window-right.json`); com tamanho próprio ou fora da coluna, `SharePrefix` assume
+  e só limita os avisos quando a janela está embaixo deles.
 - [x] Install (DLL 0.11.0.0), jogada uma vez pelo launcher (sessão sem montagem dupla, 26/26 bundles), push e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.4.1. `mod.json`, `dw2modlauncher.json` e `hooks.json` instalados iguais aos do repositório.
 
 ### 0.13.0 (publicada, 2026-12-22)
@@ -183,6 +191,10 @@ Atualizado em 2026-11-25.
 - [x] Bordas do Refreshed Comms seguem o tema (2026-12-22): a janela e a linha das abas com `BorderColor`, as dicas com `HoverInfoBorderColor` (o Comms usa `FrameEdge`, #46505C fixo); a alça do canto só aparece com o mouse nela. Tema Off: como o Comms desenha. Testado na DLL 0.6.2, aprovado no jogo.
 - [x] `description.bbcode` encurtada de 8348 para 6804 caracteres (limite da Workshop: 8000): sem a seção Settings, que repetia as opções.
 - [x] Install (DLL 0.13.0.0), push, jogada uma vez e **publicada na Workshop**, assinada, só na Steam, junto com o pt-BR 0.6.0. `mod.json` e `dw2modlauncher.json` instalados iguais aos do repositório; no `hooks.json` entrou a claim com o Refreshed Galaxy and Overlays 1.0.28 em `GetItemAtScreenPoint` (o nosso roda depois e segue as regras dele de destroços), trazida de volta.
+
+### 0.14.0 (2026-12-22)
+
+- [x] Zoom to Selected goes back, regras novas (2026-12-22, pedido do Leandro): ir de um objeto a outro guarda o primeiro, e a volta segue a nave que andou; mesmo objeto fora da tela leva a ele de novo sem trocar a vista guardada; as vistas formam uma pilha, um passo por apertada. Sequências testadas na DLL do jogo; falta conferir no jogo.
 
 ### 0.12.0 (2026-12-21)
 
